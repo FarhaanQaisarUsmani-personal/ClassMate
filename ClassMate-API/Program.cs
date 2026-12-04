@@ -1,3 +1,4 @@
+using ClassMate_API.Identity;
 
 namespace ClassMate_API
 {
@@ -10,6 +11,14 @@ namespace ClassMate_API
             // Add services to the container.
 
             builder.Services.AddControllers();
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy(ApplicationRoles.Student, policy =>
+                    policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Student));
+                options.AddPolicy(ApplicationRoles.Admin, policy =>
+                    policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Admin));
+            });
+
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
