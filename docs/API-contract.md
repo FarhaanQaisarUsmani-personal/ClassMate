@@ -75,3 +75,19 @@ existing `LockoutEnd` to `DateTimeOffset.MaxValue` and rotates the security stam
 Only this permanent value is reported as `isDisabled`. Temporary password
 lockouts keep their existing behavior. The API refuses future sign-ins and
 rejects existing tickets for that account on their next authenticated request.
+
+## CM-203 enrollments
+
+These routes require the Student policy and use the caller's authenticated user ID.
+POST and DELETE accept no body and require an authenticated antiforgery pair.
+
+| Route | Response |
+| --- | --- |
+| `GET /api/enrollments?semesterId={id}` | 200 and the caller's enrolled course DTOs for that semester. 404 if the semester is outside the caller's institution or missing. Available courses use the existing `GET /api/catalog/courses?semesterId={id}` endpoint. |
+| `POST /api/enrollments/{courseId}` | 204 on enrollment, 404 for a missing course or a course outside the caller's institution, and 409 with problem details for an existing enrollment or the semester limit. The course determines the institution and semester. |
+| `DELETE /api/enrollments/{courseId}` | 204 on withdrawal and 404 if the caller has no such enrollment. |
+
+Artem's `GET /api/conversations` and `GET /api/conversations/{id}` use the same
+enrollment table. Under the merged history rule, course chat history is available
+only while the student is enrolled. Withdrawal leaves conversation and message
+records intact.

@@ -3,7 +3,6 @@ using ClassMate_API.Identity;
 
 namespace ClassMate_API.Models;
 
-// TODO (Joseph): enforce Institution.MaxCourseEnrollment per user/semester in an atomic enrollment service.
 public class Enrollment
 {
     [Required]
