@@ -1,6 +1,7 @@
 using ClassMate_API.Data;
 using ClassMate_API.Identity;
 using ClassMate_API.Services;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -26,6 +27,10 @@ namespace ClassMate_API
                 // TODO (Farhaan): decide email confirmation policy and implement the email sender.
                 options.SignIn.RequireConfirmedAccount = false;
             }).AddEntityFrameworkStores<AppDbContext>().AddDefaultTokenProviders();
+            builder.Services.AddMemoryCache();
+            builder.Services.AddSingleton<ApiTicketStore>();
+            builder.Services.AddOptions<CookieAuthenticationOptions>(IdentityConstants.ApplicationScheme)
+                .Configure<ApiTicketStore>((options, tickets) => options.SessionStore = tickets);
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.Cookie.Name = "__Host-ClassMate.Api";
@@ -34,6 +39,7 @@ namespace ClassMate_API
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
                 options.SlidingExpiration = true;
+                options.Events.OnValidatePrincipal = DisabledAccount.ValidatePrincipalAsync;
                 // API clients need status codes, rather than an HTML login redirect.
                 options.Events.OnRedirectToLogin = context =>
                 {
@@ -62,13 +68,14 @@ namespace ClassMate_API
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<IRequestUser, RequestUser>();
             builder.Services.AddScoped<IInstitutionService, InstitutionService>();
+            builder.Services.AddScoped<RegistrationService>();
+            builder.Services.AddScoped<ProfileService>();
+            builder.Services.AddScoped<AdminUserService>();
             builder.Services.AddScoped<IEmailDomainService, EmailDomainService>();
             builder.Services.AddScoped<ISemesterService, SemesterService>();
             builder.Services.AddScoped<ICourseService, CourseService>();
             builder.Services.AddScoped<IDeadlineService, DeadlineService>();
             builder.Services.AddScoped<ICatalogService, CatalogService>();
-            // TODO (Farhaan): implement real Identity login/logout and the per-user MVC/API cookie handoff.
-            // MVC session state alone cannot authenticate an API request. No cookie sharing is configured.
             // TODO (Joseph/Artem): add enrollment and messaging services using this context and migration history.
 
             var app = builder.Build();

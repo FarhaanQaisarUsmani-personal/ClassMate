@@ -8,6 +8,9 @@ namespace ClassMate_API.Identity;
 // TODO (Farhaan): use this type for registration, profiles, and Identity services.
 public class ApplicationUser : IdentityUser
 {
+    [StringLength(150)]
+    public string? DisplayName { get; set; }
+
     [Range(1, int.MaxValue)]
     public int InstitutionId { get; set; }
     public Institution Institution { get; set; } = null!;
