@@ -101,5 +101,50 @@ namespace ClassMate.Tests
             // Assert
             Assert.IsInstanceOfType(result.Result, typeof(ForbidResult));
         }
+
+        [TestMethod]
+        public async Task SendMessage_Member_ReturnsCreated()
+        {
+            var message = new MessageDto { Id = 1, SenderName = "Alice", Body = "Hi everyone" };
+            _mockService.Setup(service => service.SendMessageAsync(1, "alice", "Hi everyone")).ReturnsAsync(message);
+
+            var result = await _controller.SendMessage(1, new SendMessageDto { Body = "Hi everyone" });
+
+            Assert.IsInstanceOfType(result.Result, typeof(CreatedAtActionResult));
+            var created = (CreatedAtActionResult)result.Result!;
+            Assert.AreEqual(message, created.Value);
+        }
+
+        [TestMethod]
+        public async Task SendMessage_EmptyText_ReturnsBadRequest()
+        {
+            _mockService.Setup(service => service.SendMessageAsync(1, "alice", "   "))
+                .ThrowsAsync(new ArgumentException("A message cannot be empty."));
+
+            var result = await _controller.SendMessage(1, new SendMessageDto { Body = "   " });
+
+            Assert.IsInstanceOfType(result.Result, typeof(BadRequestObjectResult));
+        }
+
+        [TestMethod]
+        public async Task SendMessage_NotAMember_ReturnsForbid()
+        {
+            _mockService.Setup(service => service.SendMessageAsync(1, "alice", "Hi"))
+                .ThrowsAsync(new UnauthorizedAccessException("You are not a member of this chat."));
+
+            var result = await _controller.SendMessage(1, new SendMessageDto { Body = "Hi" });
+
+            Assert.IsInstanceOfType(result.Result, typeof(ForbidResult));
+        }
+
+        [TestMethod]
+        public async Task SendMessage_MissingChat_ReturnsNotFound()
+        {
+            _mockService.Setup(service => service.SendMessageAsync(99, "alice", "Hi")).ReturnsAsync((MessageDto?)null);
+
+            var result = await _controller.SendMessage(99, new SendMessageDto { Body = "Hi" });
+
+            Assert.IsInstanceOfType(result.Result, typeof(NotFoundResult));
+        }
     }
 }

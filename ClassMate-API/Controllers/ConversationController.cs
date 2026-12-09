@@ -61,5 +61,31 @@ namespace ClassMate_API.Controllers
                 return Forbid();
             }
         }
+
+        [HttpPost("{id:int}/messages")]
+        public async Task<ActionResult<MessageDto>> SendMessage(int id, SendMessageDto dto)
+        {
+            try
+            {
+                var message = await _service.SendMessageAsync(id, _currentUser.Id, dto.Body);
+                if (message == null)
+                {
+                    return NotFound();
+                }
+                return CreatedAtAction(nameof(GetConversation), new { id }, message);
+            }
+            catch (AuthenticationException)
+            {
+                return Unauthorized();
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }
