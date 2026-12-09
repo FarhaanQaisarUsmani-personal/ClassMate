@@ -1,7 +1,6 @@
 using System.Net;
 using ClassMate.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Net.Http.Headers;
 
 namespace ClassMate.Services
 {
@@ -9,8 +8,6 @@ namespace ClassMate.Services
 
     public class RegistrationApiService
     {
-        private const string CookieName = "__Host-ClassMate.Api.Antiforgery";
-        private const string TokenHeader = "X-CSRF-TOKEN";
         private readonly HttpClient _httpClient;
 
         public RegistrationApiService(HttpClient httpClient)
@@ -26,28 +23,13 @@ namespace ClassMate.Services
 
         public async Task<ValidationProblemDetails?> RegisterAsync(RegistrationForm form, CancellationToken ct)
         {
-            using var bootstrap = await _httpClient.GetAsync("api/auth/registration-antiforgery", ct);
-            bootstrap.EnsureSuccessStatusCode();
-            var tokens = await bootstrap.Content.ReadFromJsonAsync<RegistrationTokens>(ct);
-            if (tokens is null || tokens.HeaderName != TokenHeader || string.IsNullOrWhiteSpace(tokens.RequestToken)
-                || !bootstrap.Headers.TryGetValues("Set-Cookie", out var headers))
-            {
-                throw new HttpRequestException("The registration API did not issue antiforgery credentials.");
-            }
-
-            var cookie = SetCookieHeaderValue.ParseList(headers.ToList())
-                .SingleOrDefault(entry => entry.Name.Value == CookieName);
-            if (cookie is null || !cookie.Value.HasValue)
-            {
-                throw new HttpRequestException("The registration API did not issue its antiforgery cookie.");
-            }
+            var antiforgery = await ApiAntiforgery.GetAsync(_httpClient, sessionCookie: null, ct);
 
             using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/register")
             {
                 Content = JsonContent.Create(new { form.DisplayName, form.Email, form.Password, form.InstitutionId })
             };
-            request.Headers.Add("Cookie", $"{CookieName}={cookie.Value}");
-            request.Headers.Add(TokenHeader, tokens.RequestToken);
+            antiforgery.Apply(request);
             using var response = await _httpClient.SendAsync(request, ct);
             if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Conflict)
             {
@@ -63,6 +45,5 @@ namespace ClassMate.Services
             return null;
         }
 
-        private record RegistrationTokens(string RequestToken, string HeaderName);
     }
 }
