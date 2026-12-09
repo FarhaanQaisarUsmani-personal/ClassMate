@@ -62,6 +62,7 @@ namespace ClassMate_API
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<IRequestUser, RequestUser>();
             builder.Services.AddScoped<IInstitutionService, InstitutionService>();
+            builder.Services.AddScoped<RegistrationService>();
             builder.Services.AddScoped<IEmailDomainService, EmailDomainService>();
             builder.Services.AddScoped<ISemesterService, SemesterService>();
             builder.Services.AddScoped<ICourseService, CourseService>();

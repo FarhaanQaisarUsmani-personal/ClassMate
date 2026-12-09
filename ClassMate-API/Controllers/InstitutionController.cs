@@ -19,6 +19,15 @@ namespace ClassMate_API.Controllers
             _service = service;
         }
 
+        [AllowAnonymous]
+        [HttpGet("registration-options")]
+        public async Task<ActionResult<IReadOnlyList<RegistrationInstitutionDto>>> ListRegistrationOptions(
+            CancellationToken ct = default)
+        {
+            var institutions = await _service.ListAsync(ct);
+            return Ok(institutions.Select(institution => new RegistrationInstitutionDto(institution.Id, institution.Name)));
+        }
+
         [HttpGet]
         public async Task<ActionResult<IReadOnlyList<InstitutionDto>>> List(CancellationToken ct = default)
         {
