@@ -29,3 +29,31 @@ response is HTTP 201 with an empty body. Invalid input or an unapproved domain
 returns HTTP 400. Duplicate email returns HTTP 409. Field validation errors use
 ASP.NET Core validation problem details. Missing or mismatched API antiforgery
 credentials return HTTP 400 before account creation.
+
+## CM-103 accounts
+
+| Route | Request and response |
+| --- | --- |
+| `POST /api/auth/login` | Anonymous with a matching cookie and token from `GET /api/auth/registration-antiforgery`. Accepts `{ "email": "...", "password": "..." }`. Returns 204 and issues the existing `__Host-ClassMate.Api` Identity cookie. Invalid credentials return 401. Invalid input or antiforgery credentials return 400. |
+| `POST /api/auth/logout` | Requires the current Identity cookie and a matching authenticated antiforgery pair. Returns 204 and revokes this API ticket. |
+| `GET /api/profile/me` | Requires the Identity cookie. Returns 200 with `{ "id": "...", "displayName": "...", "email": "...", "institutionId": 1, "institutionName": "..." }`. An existing account without a display name returns `null` for that field. |
+| `PUT /api/profile/me` | Requires the Identity cookie and a matching authenticated antiforgery pair. Accepts `{ "displayName": "..." }` and returns 204. Invalid input or antiforgery credentials return 400, and an update conflict returns 409. |
+
+Protected routes return 401 for an unauthenticated caller. The API identifies
+the profile owner from the authenticated principal. Authenticated writes
+obtain their request token and antiforgery cookie from `GET /api/antiforgery`.
+
+### MVC and SignalR session boundary
+
+The browser receives the MVC session cookie. MVC stores the API Identity
+cookie inside that server-side session and forwards it only on an individual
+HTTPS API request. MVC validates its own Razor antiforgery cookie and form
+token before login, profile update, and logout. API antiforgery pairs are held
+for the individual write. Logout revokes the API ticket and clears MVC's
+session data and browser session cookie.
+
+The MVC session cache and API ticket cache are in-process in the current
+single-instance setup. Restarting the relevant process requires a new sign-in.
+SignalR does not participate in this handoff. Artem will need a separate,
+agreed way to authenticate hub connections since browsers do not receive
+the API Identity cookie from MVC.
