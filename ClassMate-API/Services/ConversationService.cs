@@ -1,6 +1,7 @@
 using ClassMate_API.Data;
 using ClassMate_API.DTOs;
 using ClassMate_API.Models;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClassMate_API.Services
@@ -41,7 +42,7 @@ namespace ClassMate_API.Services
                     {
                         await _context.SaveChangesAsync();
                     }
-                    catch (DbUpdateException)
+                    catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite && sqlite.SqliteExtendedErrorCode == 2067)
                     {
                         _context.Entry(chat).State = EntityState.Detached;
                     }
