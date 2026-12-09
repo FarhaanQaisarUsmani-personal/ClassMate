@@ -146,5 +146,16 @@ namespace ClassMate.Tests
 
             Assert.IsInstanceOfType(result.Result, typeof(NotFoundResult));
         }
+
+        [TestMethod]
+        public async Task SendMessage_ArchivedChat_ReturnsConflict()
+        {
+            _mockService.Setup(service => service.SendMessageAsync(1, "alice", "Hi"))
+                .ThrowsAsync(new InvalidOperationException("This chat is archived and read-only."));
+
+            var result = await _controller.SendMessage(1, new SendMessageDto { Body = "Hi" });
+
+            Assert.IsInstanceOfType(result.Result, typeof(ConflictObjectResult));
+        }
     }
 }

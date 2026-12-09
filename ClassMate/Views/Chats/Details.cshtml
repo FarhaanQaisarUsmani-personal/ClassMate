@@ -29,10 +29,17 @@
     <div class="alert alert-danger" role="alert">@TempData["ChatError"]</div>
 }
 
-<form asp-action="Send" asp-route-id="@Model.Id" method="post">
-    <div class="input-group">
-        <input type="text" name="body" class="form-control" maxlength="4000" placeholder="Type a message" autocomplete="off" required />
-        <button type="submit" class="btn btn-primary">Send</button>
-    </div>
-</form>
-<p class="mt-2"><a asp-action="Details" asp-route-id="@Model.Id">Refresh</a></p>
+@if (Model.IsArchived)
+{
+    <div class="alert alert-secondary" role="status">This chat is archived and read-only.</div>
+}
+else
+{
+    <form asp-action="Send" asp-route-id="@Model.Id" method="post">
+        <div class="input-group">
+            <input type="text" name="body" class="form-control" maxlength="4000" placeholder="Type a message" autocomplete="off" required />
+            <button type="submit" class="btn btn-primary">Send</button>
+        </div>
+    </form>
+    <p class="mt-2"><a asp-action="Details" asp-route-id="@Model.Id">Refresh</a></p>
+}

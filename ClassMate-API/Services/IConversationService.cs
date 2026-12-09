@@ -9,5 +9,9 @@ namespace ClassMate_API.Services
         Task<ConversationDto?> GetConversationAsync(int id, string userId);
 
         Task<MessageDto?> SendMessageAsync(int conversationId, string userId, string body);
+
+        Task<List<ConversationDto>> GetAllConversationsAsync();
+
+        Task<bool> ArchiveConversationAsync(int id);
     }
 }
