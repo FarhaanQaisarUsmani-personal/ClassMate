@@ -40,6 +40,37 @@ namespace ClassMate.Tests
         }
 
         [TestMethod]
+        public async Task Migration_UpdatesSheridanDomainAndPreservesExistingAccount()
+        {
+            await using var database = await TestDatabase.OpenAsync();
+            var context = database.Context;
+            var migrator = context.GetService<IMigrator>();
+            await migrator.MigrateAsync("20261209155240_AddDefaultCourseChat");
+            const string oldDomain = "sheridaninstitute.ca";
+            const string correctedDomain = "shernet.sheridancollege.ca";
+            Assert.AreEqual(oldDomain, await context.InstitutionEmailDomains.Where(domain => domain.Id == 2)
+                .Select(domain => domain.Domain).SingleAsync());
+            var existingEmail = $"existing@{oldDomain}";
+            Assert.IsTrue((await database.Registration.RegisterAsync(Request(existingEmail, 1))).Succeeded);
+            var existingId = (await database.Users.FindByEmailAsync(existingEmail))!.Id;
+
+            await migrator.MigrateAsync();
+
+            var corrected = await context.InstitutionEmailDomains.AsNoTracking().SingleAsync(domain => domain.Id == 2);
+            Assert.AreEqual(1, corrected.InstitutionId);
+            Assert.AreEqual(correctedDomain, corrected.Domain);
+            context.ChangeTracker.Clear();
+            var existing = await database.Users.FindByEmailAsync(existingEmail);
+            Assert.IsNotNull(existing);
+            Assert.AreEqual(existingId, existing.Id);
+            Assert.IsTrue(await database.Users.IsInRoleAsync(existing, ApplicationRoles.Student));
+            Assert.IsTrue((await database.Registration.RegisterAsync(Request($"new@{correctedDomain}", 1))).Succeeded);
+            var rejected = await database.Registration.RegisterAsync(Request($"new@{oldDomain}", 1));
+            Assert.AreEqual("UnapprovedDomain", rejected.Errors.Single().Code);
+            Assert.IsFalse(context.Database.HasPendingModelChanges());
+        }
+
+        [TestMethod]
         public async Task Register_ApprovedDomain_PersistsDisplayNameAndStudentRole()
         {
             await using var database = await TestDatabase.OpenAsync();

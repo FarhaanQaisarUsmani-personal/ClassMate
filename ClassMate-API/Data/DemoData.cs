@@ -20,7 +20,7 @@ internal static class DemoData
             new Institution { Id = 3, Name = "Seneca Polytechnic", MaxCourseEnrollment = 5 });
         b.Entity<InstitutionEmailDomain>().HasData(
             new InstitutionEmailDomain { Id = 1, InstitutionId = 1, Domain = "sheridancollege.ca" },
-            new InstitutionEmailDomain { Id = 2, InstitutionId = 1, Domain = "sheridaninstitute.ca" },
+            new InstitutionEmailDomain { Id = 2, InstitutionId = 1, Domain = "shernet.sheridancollege.ca" },
             new InstitutionEmailDomain { Id = 3, InstitutionId = 2, Domain = "humber.ca" },
             new InstitutionEmailDomain { Id = 4, InstitutionId = 3, Domain = "myseneca.ca" });
         b.Entity<Semester>().HasData(
