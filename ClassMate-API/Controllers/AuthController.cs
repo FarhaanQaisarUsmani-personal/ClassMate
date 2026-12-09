@@ -76,7 +76,7 @@ namespace ClassMate_API.Controllers
         public async Task<IActionResult> Login(LoginRequest request)
         {
             var user = await _users.FindByEmailAsync(request.Email.Trim());
-            if (user is not null)
+            if (user is not null && !DisabledAccount.IsDisabled(user))
             {
                 var result = await _signIn.PasswordSignInAsync(user, request.Password, isPersistent: false, lockoutOnFailure: true);
                 if (result.Succeeded)

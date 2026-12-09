@@ -57,3 +57,21 @@ single-instance setup. Restarting the relevant process requires a new sign-in.
 SignalR does not participate in this handoff. Artem will need a separate,
 agreed way to authenticate hub connections since browsers do not receive
 the API Identity cookie from MVC.
+
+## CM-104 admin users
+
+Both routes require the Admin role and return 401 for an anonymous caller or
+403 for an authenticated caller without that role. MVC checks the API's Admin
+authorization before serving its admin actions and validates its Razor token
+before sending a disable request.
+
+| Route | Request and response |
+| --- | --- |
+| `GET /api/admin/users` | Returns 200 and an array of `{ id, displayName, email, institutionName, roles, isDisabled }`. `roles` is an array of role names. |
+| `POST /api/admin/users/{id}/disable` | No body. Requires the Identity cookie and matching authenticated antiforgery credentials. Returns 204 for an eligible account, including one already disabled, 404 for an unknown account, and 403 when the target is the caller, has the Admin role, or lacks the Student role. Invalid antiforgery credentials return 400. An update conflict returns 409. |
+
+Disable preserves the account, roles, and related records. It sets Identity's
+existing `LockoutEnd` to `DateTimeOffset.MaxValue` and rotates the security stamp.
+Only this permanent value is reported as `isDisabled`. Temporary password
+lockouts keep their existing behavior. The API refuses future sign-ins and
+rejects existing tickets for that account on their next authenticated request.

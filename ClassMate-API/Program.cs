@@ -39,6 +39,7 @@ namespace ClassMate_API
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
                 options.SlidingExpiration = true;
+                options.Events.OnValidatePrincipal = DisabledAccount.ValidatePrincipalAsync;
                 // API clients need status codes, rather than an HTML login redirect.
                 options.Events.OnRedirectToLogin = context =>
                 {
@@ -69,6 +70,7 @@ namespace ClassMate_API
             builder.Services.AddScoped<IInstitutionService, InstitutionService>();
             builder.Services.AddScoped<RegistrationService>();
             builder.Services.AddScoped<ProfileService>();
+            builder.Services.AddScoped<AdminUserService>();
             builder.Services.AddScoped<IEmailDomainService, EmailDomainService>();
             builder.Services.AddScoped<ISemesterService, SemesterService>();
             builder.Services.AddScoped<ICourseService, CourseService>();
