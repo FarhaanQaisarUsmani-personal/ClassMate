@@ -1,0 +1,38 @@
+@model ClassMate.Models.CourseConversation
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<p><a asp-action="Index">All chats</a></p>
+<h1>@Model.CourseCode @Model.Title</h1>
+
+<div class="border rounded p-3 mb-3">
+    @if (Model.Messages.Count == 0)
+    {
+        <p class="text-muted mb-0">No messages yet. Say hello!</p>
+    }
+    else
+    {
+        @foreach (var message in Model.Messages)
+        {
+            <div class="mb-2">
+                <strong>@message.SenderName</strong>
+                <small class="text-muted">@message.SentAtUtc.ToLocalTime().ToString("MMM d, h:mm tt")</small>
+                <div>@message.Body</div>
+            </div>
+        }
+    }
+</div>
+
+@if (TempData["ChatError"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["ChatError"]</div>
+}
+
+<form asp-action="Send" asp-route-id="@Model.Id" method="post">
+    <div class="input-group">
+        <input type="text" name="body" class="form-control" maxlength="4000" placeholder="Type a message" autocomplete="off" required />
+        <button type="submit" class="btn btn-primary">Send</button>
+    </div>
+</form>
+<p class="mt-2"><a asp-action="Details" asp-route-id="@Model.Id">Refresh</a></p>

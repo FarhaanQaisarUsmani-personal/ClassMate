@@ -94,6 +94,66 @@ namespace ClassMate_API.Services
                 .FirstOrDefaultAsync();
         }
 
+        public async Task<MessageDto?> SendMessageAsync(int conversationId, string userId, string body)
+        {
+            var conversation = await _context.Conversations.FindAsync(conversationId);
+            if (conversation == null)
+            {
+                return null;
+            }
+
+            await EnsureMemberAsync(conversation, userId);
+
+            string text = body.Trim();
+            if (text.Length == 0)
+            {
+                throw new ArgumentException("A message cannot be empty.");
+            }
+
+            bool isParticipant = await _context.ConversationParticipants
+                .AnyAsync(p => p.ConversationId == conversationId && p.UserId == userId);
+            if (!isParticipant)
+            {
+                var participant = new ConversationParticipant
+                {
+                    ConversationId = conversationId,
+                    UserId = userId,
+                    InstitutionId = conversation.InstitutionId,
+                    JoinedAtUtc = DateTime.UtcNow
+                };
+                _context.ConversationParticipants.Add(participant);
+                try
+                {
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite && sqlite.SqliteExtendedErrorCode == 1555)
+                {
+                    _context.Entry(participant).State = EntityState.Detached;
+                }
+            }
+
+            var message = new Message
+            {
+                ConversationId = conversationId,
+                SenderId = userId,
+                Body = text,
+                CreatedAtUtc = DateTime.UtcNow
+            };
+            _context.Messages.Add(message);
+            await _context.SaveChangesAsync();
+
+            return await _context.Messages
+                .Where(m => m.Id == message.Id)
+                .Select(m => new MessageDto
+                {
+                    Id = m.Id,
+                    SenderName = m.Sender.User.DisplayName ?? m.Sender.User.UserName ?? string.Empty,
+                    Body = m.Body,
+                    SentAtUtc = m.CreatedAtUtc
+                })
+                .FirstAsync();
+        }
+
         // A course chat is only for the students who take that course
         private async Task EnsureMemberAsync(Conversation conversation, string userId)
         {

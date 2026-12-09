@@ -70,6 +70,12 @@ namespace ClassMate
                 UseCookies = false,
                 AllowAutoRedirect = false
             }).RedactLoggedHeaders(["Cookie", "Set-Cookie", "X-CSRF-TOKEN"]);
+            builder.Services.AddHttpClient<ChatApiService>(client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
+            })
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { UseCookies = false })
+            .RedactLoggedHeaders(["Cookie", "Set-Cookie", "X-CSRF-TOKEN"]);
 
             var app = builder.Build();
 

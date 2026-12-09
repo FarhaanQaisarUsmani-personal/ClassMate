@@ -394,7 +394,7 @@ namespace ClassMate_API.Migrations
                         new
                         {
                             Id = 2,
-                            Domain = "sheridaninstitute.ca",
+                            Domain = "shernet.sheridancollege.ca",
                             InstitutionId = 1
                         },
                         new
