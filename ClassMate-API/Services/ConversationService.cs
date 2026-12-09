@@ -1,0 +1,97 @@
+using ClassMate_API.Data;
+using ClassMate_API.DTOs;
+using ClassMate_API.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace ClassMate_API.Services
+{
+    public class ConversationService : IConversationService
+    {
+        private readonly AppDbContext _context;
+
+        public ConversationService(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        public async Task<List<ConversationDto>> GetMyConversationsAsync(string userId)
+        {
+            // Every course the student takes has a course chat. Create the ones that don't exist yet.
+            var enrollments = await _context.Enrollments
+                .Include(e => e.Course)
+                .Where(e => e.UserId == userId)
+                .ToListAsync();
+
+            foreach (var enrollment in enrollments)
+            {
+                bool exists = await _context.Conversations.AnyAsync(c => c.CourseId == enrollment.CourseId);
+                if (!exists)
+                {
+                    _context.Conversations.Add(new Conversation
+                    {
+                        InstitutionId = enrollment.InstitutionId,
+                        CourseId = enrollment.CourseId,
+                        Title = enrollment.Course.Title,
+                        CreatedAtUtc = DateTime.UtcNow
+                    });
+                }
+            }
+            await _context.SaveChangesAsync();
+
+            // The chats of the courses the student takes
+            return await _context.Conversations
+                .Where(c => _context.Enrollments.Any(e => e.UserId == userId && e.CourseId == c.CourseId))
+                .OrderBy(c => c.Title)
+                .Select(c => new ConversationDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    CourseCode = c.Course != null ? c.Course.Code : null
+                })
+                .ToListAsync();
+        }
+
+        public async Task<ConversationDto?> GetConversationAsync(int id, string userId)
+        {
+            var conversation = await _context.Conversations.FindAsync(id);
+            if (conversation == null)
+            {
+                return null;
+            }
+
+            await EnsureMemberAsync(conversation, userId);
+
+            return await _context.Conversations
+                .Where(c => c.Id == id)
+                .Select(c => new ConversationDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    CourseCode = c.Course != null ? c.Course.Code : null,
+                    Messages = c.Messages
+                        .OrderBy(m => m.Id)
+                        .Select(m => new MessageDto
+                        {
+                            Id = m.Id,
+                            SenderName = m.Sender.User.DisplayName ?? m.Sender.User.UserName ?? string.Empty,
+                            Body = m.Body,
+                            SentAtUtc = m.CreatedAtUtc
+                        })
+                        .ToList()
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        // A course chat is only for the students who take that course
+        private async Task EnsureMemberAsync(Conversation conversation, string userId)
+        {
+            bool takesTheCourse = await _context.Enrollments
+                .AnyAsync(e => e.UserId == userId && e.CourseId == conversation.CourseId);
+
+            if (!takesTheCourse)
+            {
+                throw new UnauthorizedAccessException("You are not a member of this chat.");
+            }
+        }
+    }
+}
