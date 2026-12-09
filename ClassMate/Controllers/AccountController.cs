@@ -10,7 +10,6 @@ namespace ClassMate.Controllers
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class AccountController : Controller
     {
-        private const string ApiSessionKey = "ClassMate.Api.Session";
         private readonly AccountApiService _api;
         private readonly SessionOptions _sessionOptions;
 
@@ -31,7 +30,7 @@ namespace ClassMate.Controllers
             {
                 return View(form);
             }
-            if (await ReadSessionAsync(ct) is not null)
+            if (await MvcApiSession.ReadAsync(HttpContext.Session, ct) is not null)
             {
                 return RedirectToAction(nameof(Profile));
             }
@@ -41,7 +40,7 @@ namespace ClassMate.Controllers
                 var sessionCookie = await _api.LoginAsync(form, ct);
                 if (sessionCookie is not null)
                 {
-                    HttpContext.Session.SetString(ApiSessionKey, sessionCookie);
+                    MvcApiSession.Store(HttpContext.Session, sessionCookie);
                     return RedirectToAction(nameof(Profile));
                 }
                 ModelState.AddModelError("", "The email or password is incorrect.");
@@ -56,7 +55,7 @@ namespace ClassMate.Controllers
         [HttpGet]
         public async Task<IActionResult> Profile(CancellationToken ct)
         {
-            var session = await ReadSessionAsync(ct);
+            var session = await MvcApiSession.ReadAsync(HttpContext.Session, ct);
             return session is null ? RedirectToAction(nameof(Login)) : await ShowProfileAsync(session, null, ct);
         }
 
@@ -64,7 +63,7 @@ namespace ClassMate.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Profile([Bind(Prefix = "Form")] ProfileForm form, CancellationToken ct)
         {
-            var session = await ReadSessionAsync(ct);
+            var session = await MvcApiSession.ReadAsync(HttpContext.Session, ct);
             if (session is null)
             {
                 return RedirectToAction(nameof(Login));
@@ -95,7 +94,7 @@ namespace ClassMate.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout(CancellationToken ct)
         {
-            var session = await ReadSessionAsync(ct);
+            var session = await MvcApiSession.ReadAsync(HttpContext.Session, ct);
             var confirmed = true;
             try
             {
@@ -127,10 +126,19 @@ namespace ClassMate.Controllers
             try
             {
                 var profile = await _api.GetProfileAsync(session, ct);
+                var canManageUsers = false;
+                try
+                {
+                    canManageUsers = await _api.CanManageUsersAsync(session, ct);
+                }
+                catch (Exception ex) when (IsApiFailure(ex, ct))
+                {
+                    // An unavailable admin check must not prevent use of the profile.
+                }
                 return View(nameof(Profile), new ProfilePage(profile, form ?? new ProfileForm
                 {
                     DisplayName = profile.DisplayName ?? ""
-                }));
+                }, canManageUsers));
             }
             catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Unauthorized)
             {
@@ -141,12 +149,6 @@ namespace ClassMate.Controllers
             {
                 return StatusCode(StatusCodes.Status503ServiceUnavailable, "Your profile is temporarily unavailable.");
             }
-        }
-
-        private async Task<string?> ReadSessionAsync(CancellationToken ct)
-        {
-            await HttpContext.Session.LoadAsync(ct);
-            return HttpContext.Session.GetString(ApiSessionKey);
         }
 
         private async Task ClearSessionAsync()

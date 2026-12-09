@@ -19,5 +19,8 @@ namespace ClassMate.Models
 
     public record AccountProfile(string Id, string? DisplayName, string? Email, int InstitutionId, string InstitutionName);
 
-    public record ProfilePage(AccountProfile Profile, ProfileForm Form);
+    public record ProfilePage(AccountProfile Profile, ProfileForm Form, bool CanManageUsers);
+
+    public record AdminUserRow(string Id, string? DisplayName, string? Email, string InstitutionName,
+        IReadOnlyList<string> Roles, bool IsDisabled);
 }

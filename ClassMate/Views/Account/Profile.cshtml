@@ -14,6 +14,10 @@
     <dt>Institution</dt>
     <dd>@Model.Profile.InstitutionName</dd>
 </dl>
+@if (Model.CanManageUsers)
+{
+    <p><a asp-controller="AdminUsers" asp-action="Index">Manage users</a></p>
+}
 <form asp-action="Profile" method="post" class="mb-3">
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
     <div class="mb-3">
