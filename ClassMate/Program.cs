@@ -31,6 +31,19 @@ namespace ClassMate
                 UseCookies = false,
                 AllowAutoRedirect = false
             });
+            builder.Services.AddHttpClient<RegistrationApiService>(client =>
+            {
+                if (!Uri.TryCreate(builder.Configuration["ApiSettings:BaseUrl"], UriKind.Absolute, out var address)
+                    || address.Scheme != Uri.UriSchemeHttps)
+                {
+                    throw new InvalidOperationException("Registration requires an HTTPS API base URL.");
+                }
+                client.BaseAddress = address;
+            }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                UseCookies = false,
+                AllowAutoRedirect = false
+            });
             // TODO (Farhaan): session stores UI state; configure real MVC authentication and API identity handoff.
 
             var app = builder.Build();
