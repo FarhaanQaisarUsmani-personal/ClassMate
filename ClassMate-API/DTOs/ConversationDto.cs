@@ -8,6 +8,8 @@ namespace ClassMate_API.DTOs
 
         public string? CourseCode { get; set; }
 
+        public bool IsArchived { get; set; }
+
         public List<MessageDto> Messages { get; set; } = new();
     }
 }

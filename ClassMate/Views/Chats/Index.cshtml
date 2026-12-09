@@ -16,6 +16,10 @@ else
         {
             <a class="list-group-item list-group-item-action" asp-action="Details" asp-route-id="@chat.Id">
                 <strong>@chat.CourseCode</strong> @chat.Title
+                @if (chat.IsArchived)
+                {
+                    <span class="badge bg-secondary">Archived</span>
+                }
             </a>
         }
     </div>

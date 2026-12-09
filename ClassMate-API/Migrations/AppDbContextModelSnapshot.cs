@@ -105,6 +105,9 @@ namespace ClassMate_API.Migrations
                     b.Property<int>("InstitutionId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsArchived")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsDefaultCourseChat")
                         .HasColumnType("INTEGER");
 

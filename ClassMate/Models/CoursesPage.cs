@@ -7,6 +7,7 @@ namespace ClassMate.Models
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? CourseCode { get; set; }
+        public bool IsArchived { get; set; }
         public List<CourseMessage> Messages { get; set; } = new List<CourseMessage>();
     }
 

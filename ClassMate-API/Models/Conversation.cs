@@ -12,6 +12,7 @@ public class Conversation
     public int? CourseId { get; set; }
     public Course? Course { get; set; }
     public bool IsDefaultCourseChat { get; set; }
+    public bool IsArchived { get; set; }
     [Required, StringLength(150)] public string Title { get; set; } = "";
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
     public ICollection<ConversationParticipant> Participants { get; set; } = new List<ConversationParticipant>();

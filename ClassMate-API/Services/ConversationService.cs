@@ -49,6 +49,8 @@ namespace ClassMate_API.Services
                 }
             }
 
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
             // The chats of the courses the student takes
             return await _context.Conversations
                 .Where(c => c.IsDefaultCourseChat
@@ -58,7 +60,8 @@ namespace ClassMate_API.Services
                 {
                     Id = c.Id,
                     Title = c.Title,
-                    CourseCode = c.Course != null ? c.Course.Code : null
+                    CourseCode = c.Course != null ? c.Course.Code : null,
+                    IsArchived = c.IsArchived || (c.Course != null && c.Course.Semester.EndDate < today)
                 })
                 .ToListAsync();
         }
@@ -73,6 +76,7 @@ namespace ClassMate_API.Services
 
             await EnsureMemberAsync(conversation, userId);
 
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
             return await _context.Conversations
                 .Where(c => c.Id == id)
                 .Select(c => new ConversationDto
@@ -80,6 +84,7 @@ namespace ClassMate_API.Services
                     Id = c.Id,
                     Title = c.Title,
                     CourseCode = c.Course != null ? c.Course.Code : null,
+                    IsArchived = c.IsArchived || (c.Course != null && c.Course.Semester.EndDate < today),
                     Messages = c.Messages
                         .OrderBy(m => m.Id)
                         .Select(m => new MessageDto
@@ -103,6 +108,14 @@ namespace ClassMate_API.Services
             }
 
             await EnsureMemberAsync(conversation, userId);
+
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            bool semesterEnded = await _context.Courses
+                .AnyAsync(c => c.Id == conversation.CourseId && c.Semester.EndDate < today);
+            if (conversation.IsArchived || semesterEnded)
+            {
+                throw new InvalidOperationException("This chat is archived and read-only.");
+            }
 
             string text = body.Trim();
             if (text.Length == 0)
@@ -152,6 +165,34 @@ namespace ClassMate_API.Services
                     SentAtUtc = m.CreatedAtUtc
                 })
                 .FirstAsync();
+        }
+
+        public async Task<List<ConversationDto>> GetAllConversationsAsync()
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            return await _context.Conversations
+                .OrderBy(c => c.Title)
+                .Select(c => new ConversationDto
+                {
+                    Id = c.Id,
+                    Title = c.Title,
+                    CourseCode = c.Course != null ? c.Course.Code : null,
+                    IsArchived = c.IsArchived || (c.Course != null && c.Course.Semester.EndDate < today)
+                })
+                .ToListAsync();
+        }
+
+        public async Task<bool> ArchiveConversationAsync(int id)
+        {
+            var conversation = await _context.Conversations.FindAsync(id);
+            if (conversation == null)
+            {
+                return false;
+            }
+
+            conversation.IsArchived = true;
+            await _context.SaveChangesAsync();
+            return true;
         }
 
         // A course chat is only for the students who take that course
