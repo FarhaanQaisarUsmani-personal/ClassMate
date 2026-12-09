@@ -114,13 +114,22 @@ namespace ClassMate_API.Services
                 .AnyAsync(p => p.ConversationId == conversationId && p.UserId == userId);
             if (!isParticipant)
             {
-                _context.ConversationParticipants.Add(new ConversationParticipant
+                var participant = new ConversationParticipant
                 {
                     ConversationId = conversationId,
                     UserId = userId,
                     InstitutionId = conversation.InstitutionId,
                     JoinedAtUtc = DateTime.UtcNow
-                });
+                };
+                _context.ConversationParticipants.Add(participant);
+                try
+                {
+                    await _context.SaveChangesAsync();
+                }
+                catch (DbUpdateException ex) when (ex.InnerException is SqliteException sqlite && sqlite.SqliteExtendedErrorCode == 1555)
+                {
+                    _context.Entry(participant).State = EntityState.Detached;
+                }
             }
 
             var message = new Message
