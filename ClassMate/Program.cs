@@ -1,3 +1,6 @@
+using ClassMate.Services;
+using Microsoft.AspNetCore.Mvc;
+
 namespace ClassMate
 {
     public class Program
@@ -7,7 +10,28 @@ namespace ClassMate
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-            builder.Services.AddControllersWithViews();
+            builder.Services.AddControllersWithViews(options =>
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+            builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
+                options.Cookie.Name = "__Host-ClassMate.Mvc.Session";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Strict;
+            });
+            builder.Services.AddHttpClient<ICatalogApiService, CatalogApiService>(client =>
+            {
+                client.BaseAddress = new Uri(builder.Configuration["ApiSettings:BaseUrl"]!);
+            }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                // Pooled handlers must never retain one student's authentication cookies for another.
+                UseCookies = false,
+                AllowAutoRedirect = false
+            });
+            // TODO (Farhaan): session stores UI state; configure real MVC authentication and API identity handoff.
 
             var app = builder.Build();
 
@@ -24,6 +48,7 @@ namespace ClassMate
 
             app.UseRouting();
 
+            app.UseSession();
             app.UseAuthorization();
 
             app.MapControllerRoute(
