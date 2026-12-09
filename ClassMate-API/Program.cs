@@ -1,3 +1,9 @@
+using ClassMate_API.Data;
+using ClassMate_API.Identity;
+using ClassMate_API.Services;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace ClassMate_API
 {
@@ -6,30 +12,80 @@ namespace ClassMate_API
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
-            // Add services to the container.
-
-            builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+            // MVC filter services provide anti-forgery validation for cookie-authenticated JSON requests.
+            builder.Services.AddControllersWithViews(options =>
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
+            builder.Services.AddProblemDetails();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
+            builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(
+                builder.Configuration.GetConnectionString("DefaultConnection")));
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                // TODO (Farhaan): decide email confirmation policy and implement the email sender.
+                options.SignIn.RequireConfirmedAccount = false;
+            }).AddEntityFrameworkStores<AppDbContext>().AddDefaultTokenProviders();
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.Cookie.Name = "__Host-ClassMate.Api";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Strict;
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+                options.SlidingExpiration = true;
+                // API clients need status codes, rather than an HTML login redirect.
+                options.Events.OnRedirectToLogin = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = context =>
+                {
+                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
+            });
+            builder.Services.AddAntiforgery(options =>
+            {
+                options.HeaderName = "X-CSRF-TOKEN";
+                options.Cookie.Name = "__Host-ClassMate.Api.Antiforgery";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Strict;
+            });
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy(ApplicationRoles.Student, policy => policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Student));
+                options.AddPolicy(ApplicationRoles.Admin, policy => policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Admin));
+            });
+            builder.Services.AddHttpContextAccessor();
+            builder.Services.AddScoped<IRequestUser, RequestUser>();
+            builder.Services.AddScoped<IInstitutionService, InstitutionService>();
+            builder.Services.AddScoped<IEmailDomainService, EmailDomainService>();
+            builder.Services.AddScoped<ISemesterService, SemesterService>();
+            builder.Services.AddScoped<ICourseService, CourseService>();
+            builder.Services.AddScoped<IDeadlineService, DeadlineService>();
+            builder.Services.AddScoped<ICatalogService, CatalogService>();
+            // TODO (Farhaan): implement real Identity login/logout and the per-user MVC/API cookie handoff.
+            // MVC session state alone cannot authenticate an API request. No cookie sharing is configured.
+            // TODO (Joseph/Artem): add enrollment and messaging services using this context and migration history.
 
             var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
+            app.UseExceptionHandler();
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
-
+            else
+            {
+                app.UseHsts();
+            }
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
-
-
             app.MapControllers();
-
             app.Run();
         }
     }

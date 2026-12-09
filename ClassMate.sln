@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClassMate-MVC", "ClassMate\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClassMate-API", "ClassMate-API\ClassMate-API.csproj", "{E2563A56-7186-4A66-A3E5-30C95B57B4D9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClassMate.Tests", "ClassMate.Tests\ClassMate.Tests.csproj", "{29E9965A-D4EE-4828-A8E0-FED987F3286D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{E2563A56-7186-4A66-A3E5-30C95B57B4D9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E2563A56-7186-4A66-A3E5-30C95B57B4D9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{E2563A56-7186-4A66-A3E5-30C95B57B4D9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{29E9965A-D4EE-4828-A8E0-FED987F3286D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{29E9965A-D4EE-4828-A8E0-FED987F3286D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{29E9965A-D4EE-4828-A8E0-FED987F3286D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{29E9965A-D4EE-4828-A8E0-FED987F3286D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
