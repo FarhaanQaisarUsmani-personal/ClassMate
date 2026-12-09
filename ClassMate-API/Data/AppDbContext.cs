@@ -58,6 +58,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         b.Entity<Conversation>().HasAlternateKey(x => new { x.Id, x.InstitutionId });
         b.Entity<Conversation>().HasOne(x => x.Course).WithMany(x => x.Conversations)
             .HasForeignKey(x => new { x.CourseId, x.InstitutionId }).HasPrincipalKey(x => new { x.Id, x.InstitutionId }).OnDelete(DeleteBehavior.Restrict);
+        b.Entity<Conversation>().HasIndex(x => x.CourseId).IsUnique().HasFilter(@"""IsDefaultCourseChat"" = 1");
         b.Entity<ConversationParticipant>().HasKey(x => new { x.ConversationId, x.UserId });
         b.Entity<ConversationParticipant>().HasOne(x => x.Conversation).WithMany(x => x.Participants)
             .HasForeignKey(x => new { x.ConversationId, x.InstitutionId }).HasPrincipalKey(x => new { x.Id, x.InstitutionId }).OnDelete(DeleteBehavior.Restrict);

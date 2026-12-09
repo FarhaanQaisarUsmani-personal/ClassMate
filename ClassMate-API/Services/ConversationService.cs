@@ -24,23 +24,34 @@ namespace ClassMate_API.Services
 
             foreach (var enrollment in enrollments)
             {
-                bool exists = await _context.Conversations.AnyAsync(c => c.CourseId == enrollment.CourseId);
+                bool exists = await _context.Conversations
+                    .AnyAsync(c => c.IsDefaultCourseChat && c.CourseId == enrollment.CourseId);
                 if (!exists)
                 {
-                    _context.Conversations.Add(new Conversation
+                    var chat = new Conversation
                     {
                         InstitutionId = enrollment.InstitutionId,
                         CourseId = enrollment.CourseId,
+                        IsDefaultCourseChat = true,
                         Title = enrollment.Course.Title,
                         CreatedAtUtc = DateTime.UtcNow
-                    });
+                    };
+                    _context.Conversations.Add(chat);
+                    try
+                    {
+                        await _context.SaveChangesAsync();
+                    }
+                    catch (DbUpdateException)
+                    {
+                        _context.Entry(chat).State = EntityState.Detached;
+                    }
                 }
             }
-            await _context.SaveChangesAsync();
 
             // The chats of the courses the student takes
             return await _context.Conversations
-                .Where(c => _context.Enrollments.Any(e => e.UserId == userId && e.CourseId == c.CourseId))
+                .Where(c => c.IsDefaultCourseChat
+                         && _context.Enrollments.Any(e => e.UserId == userId && e.CourseId == c.CourseId))
                 .OrderBy(c => c.Title)
                 .Select(c => new ConversationDto
                 {

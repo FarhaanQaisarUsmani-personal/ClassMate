@@ -105,12 +105,19 @@ namespace ClassMate_API.Migrations
                     b.Property<int>("InstitutionId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsDefaultCourseChat")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(150)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CourseId")
+                        .IsUnique()
+                        .HasFilter("\"IsDefaultCourseChat\" = 1");
 
                     b.HasIndex("InstitutionId");
 
