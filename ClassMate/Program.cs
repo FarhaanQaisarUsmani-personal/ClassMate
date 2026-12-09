@@ -57,6 +57,19 @@ namespace ClassMate
                 UseCookies = false,
                 AllowAutoRedirect = false
             }).RedactLoggedHeaders(["Cookie", "Set-Cookie", "X-CSRF-TOKEN"]);
+            builder.Services.AddHttpClient<CoursesApiService>(client =>
+            {
+                if (!Uri.TryCreate(builder.Configuration["ApiSettings:BaseUrl"], UriKind.Absolute, out var address)
+                    || address.Scheme != Uri.UriSchemeHttps)
+                {
+                    throw new InvalidOperationException("Courses require an HTTPS API base URL.");
+                }
+                client.BaseAddress = address;
+            }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                UseCookies = false,
+                AllowAutoRedirect = false
+            }).RedactLoggedHeaders(["Cookie", "Set-Cookie", "X-CSRF-TOKEN"]);
 
             var app = builder.Build();
 

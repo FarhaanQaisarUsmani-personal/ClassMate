@@ -76,7 +76,7 @@ namespace ClassMate_API
             builder.Services.AddScoped<ICourseService, CourseService>();
             builder.Services.AddScoped<IDeadlineService, DeadlineService>();
             builder.Services.AddScoped<ICatalogService, CatalogService>();
-            // TODO (Joseph): add enrollment services using this context and migration history.
+            builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
             // Artem (messaging): the chat service layer
             builder.Services.AddScoped<IConversationService, ConversationService>();
 
