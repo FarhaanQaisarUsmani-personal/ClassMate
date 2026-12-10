@@ -11,7 +11,7 @@ ClassMate helps students connect through their semester courses. Students regist
 | [Farhaan Qaisar Usmani](https://github.com/FarhaanQaisarUsmani-personal) | Initial solution setup; registration, login/logout, profiles, Identity/session integration, user administration, enrollment and Courses MVC page; dashboard, Admin course interface and development catalog. |
 | [Ariston Philip Michael](https://github.com/ariston-michael) | Shared entities/relationships, Identity-compatible `AppDbContext`, SQLite, initial migrations/seeds, institution/domain/semester/course administration APIs, personal/course deadline APIs, catalog services, validation/security helpers and representative controller tests; team integration and corrections. |
 | [Artem Kotliar](https://github.com/NotRyuzaki01) | Course conversation services/APIs and MVC chat interface; message persistence, membership checks, default-chat/concurrent-message handling, semester-end read-only chats and Admin archiving. |
-| [Joseph Thomas](https://github.com/dragosaber) | MVC design and styling for landing, authentication, profile, courses, chats and administration; shared layouts and responsive presentation. |
+| [Joseph Thomas](https://github.com/dragosaber) | MVC design and CSS styling for landing, login/logout, registration, authentication, profile, courses, chats and administration; multiple shared layouts and responsive presentation. |
 
 The commit history retains each member's original commits. Contributions overlap where teammates integrated or corrected shared code.
 
