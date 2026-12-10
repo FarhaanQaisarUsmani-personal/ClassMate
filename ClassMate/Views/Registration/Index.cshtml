@@ -1,40 +1,45 @@
 @model RegistrationForm
 @{
     ViewData["Title"] = "Register";
+    ViewData["AsideHeadline"] = "College is better when you find your people.";
+    Layout = "_AuthLayout";
 }
 
-<h1>Register</h1>
+<h1 class="h2">Find your people.</h1>
+<p class="sub mb-4">Your next chapter starts with your classmates.</p>
+
 @if (TempData["RegistrationSuccess"] is string message)
 {
-    <p class="alert alert-success" role="status">@message</p>
+    <p class="alert alert-success status-banner" role="status">@message</p>
 }
 
 <form asp-action="Index" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
     <div class="mb-3">
         <label asp-for="DisplayName" class="form-label"></label>
         <input asp-for="DisplayName" class="form-control" autocomplete="name" />
-        <span asp-validation-for="DisplayName" class="text-danger"></span>
+        <span asp-validation-for="DisplayName" class="text-danger small"></span>
     </div>
     <div class="mb-3">
         <label asp-for="Email" class="form-label"></label>
         <input asp-for="Email" type="email" class="form-control" autocomplete="email" />
-        <span asp-validation-for="Email" class="text-danger"></span>
+        <span asp-validation-for="Email" class="text-danger small"></span>
     </div>
     <div class="mb-3">
         <label asp-for="Password" class="form-label"></label>
         <input asp-for="Password" class="form-control" autocomplete="new-password" />
-        <span asp-validation-for="Password" class="text-danger"></span>
+        <span asp-validation-for="Password" class="text-danger small"></span>
     </div>
-    <div class="mb-3">
+    <div class="mb-4">
         <label asp-for="InstitutionId" class="form-label"></label>
         <select asp-for="InstitutionId" asp-items="Model.Institutions" class="form-select">
             <option value="">Select an institution</option>
         </select>
-        <span asp-validation-for="InstitutionId" class="text-danger"></span>
+        <span asp-validation-for="InstitutionId" class="text-danger small"></span>
     </div>
-    <button type="submit" class="btn btn-primary" disabled="@(Model.Institutions.Count == 0)">Create account</button>
+    <button type="submit" class="btn btn-primary w-100" disabled="@(Model.Institutions.Count == 0)">Create account &rarr;</button>
 </form>
+<p class="text-center text-muted small mt-4 mb-0">Already registered? <a asp-controller="Account" asp-action="Login">Sign in here</a>.</p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

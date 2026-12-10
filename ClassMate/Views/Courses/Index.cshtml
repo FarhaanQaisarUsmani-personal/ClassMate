@@ -1,102 +1,101 @@
 @model CoursesPage
 @{
-    ViewData["Title"] = "Courses";
+    ViewData["Title"] = "My courses";
+    Layout = "_Layout";
+    var limit = Model.Institution.MaxCourseEnrollment;
 }
 
-<h1>Courses</h1>
-<p>@Model.Institution.Name · Limit @Model.Institution.MaxCourseEnrollment courses per semester</p>
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-3">
+    <div class="page-heading mb-0">
+        <h1>Build your semester</h1>
+        <p>Find your courses. Meet the people taking them with you.</p>
+    </div>
+    @if (Model.Semesters.Count > 0)
+    {
+        <form asp-action="Index" method="get">
+            <select asp-for="SemesterId" asp-items="Model.Semesters" class="form-select form-select-sm" onchange="this.form.submit()"></select>
+            <noscript><button type="submit" class="btn btn-sm btn-primary mt-2">Show courses</button></noscript>
+        </form>
+    }
+</div>
+
+<div class="banner-sage mb-4">
+    <strong>Your semester, your circle.</strong>
+    <span>@Model.Institution.Name &middot; Select up to @limit courses.</span>
+</div>
+
 @if (TempData["EnrollmentStatus"] is string enrollmentStatus)
 {
-    <p role="status">@enrollmentStatus</p>
+    <p class="alert alert-info status-banner" role="status">@enrollmentStatus</p>
 }
 
 @if (Model.Semesters.Count == 0)
 {
-    <p>No semesters are available.</p>
+    <div class="surface-card"><p class="mb-0">No semesters are available.</p></div>
 }
 else
 {
-    <form asp-action="Index" method="get" class="mb-3">
-        <label asp-for="SemesterId" class="form-label">Semester</label>
-        <select asp-for="SemesterId" asp-items="Model.Semesters" class="form-select"></select>
-        <button type="submit" class="btn btn-primary mt-2">Show courses</button>
-    </form>
-
-    <h2>Available Courses</h2>
-    @if (Model.Available.Count == 0)
-    {
-        <p>No courses are available in this semester.</p>
-    }
-    <ul class="list-group mb-3" id="available-courses">
-        @foreach (var course in Model.Available)
-        {
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span>@course.Code · @course.Title</span>
-                <form asp-action="Enroll" method="post">
-                    <input type="hidden" name="semesterId" value="@Model.SemesterId" />
-                    <input type="hidden" name="courseId" value="@course.Id" />
-                    <button type="submit" class="btn btn-outline-primary">Enroll</button>
-                </form>
-            </li>
-        }
-    </ul>
-
-    <h2>My Courses</h2>
-    @if (Model.Enrolled.Count == 0)
-    {
-        <p>You have no enrollments in this semester.</p>
-    }
-    <ul class="list-group mb-3" id="my-courses">
-        @foreach (var course in Model.Enrolled)
-        {
-            <li class="list-group-item d-flex justify-content-between align-items-center">
-                <span>@course.Code · @course.Title</span>
-                <form asp-action="Withdraw" method="post">
-                    <input type="hidden" name="semesterId" value="@Model.SemesterId" />
-                    <input type="hidden" name="courseId" value="@course.Id" />
-                    <button type="submit" class="btn btn-outline-secondary">Withdraw</button>
-                </form>
-            </li>
-        }
-    </ul>
-}
-
-<h2>Course chat history</h2>
-@if (Model.Chats is null)
-{
-    <a asp-action="Index" asp-route-semesterId="@Model.SemesterId" asp-route-showChats="true">Show my course chats</a>
-}
-else if (Model.Chats.Count == 0)
-{
-    <p>You have no course chats.</p>
-}
-else
-{
-    <ul>
-        @foreach (var chat in Model.Chats)
-        {
-            <li><a asp-action="Index" asp-route-semesterId="@Model.SemesterId" asp-route-conversationId="@chat.Id">@chat.CourseCode · @chat.Title</a></li>
-        }
-    </ul>
-}
-@if (Model.HistoryUnavailable)
-{
-    <p role="alert">This course chat is unavailable. You must be enrolled to view its history.</p>
-}
-@if (Model.History is not null)
-{
-    <h3>@Model.History.Title</h3>
-    @if (Model.History.Messages.Count == 0)
-    {
-        <p>No messages yet.</p>
-    }
-    else
-    {
-        <ul>
-            @foreach (var message in Model.History.Messages)
+    <div class="row g-4">
+        <div class="col-xl-8">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <h2 class="h5 mb-0">Course directory</h2>
+                <small class="text-muted">@Model.Available.Count courses available</small>
+            </div>
+            @if (Model.Available.Count == 0)
             {
-                <li><strong>@message.SenderName</strong> · @message.SentAtUtc.ToString("u") · @message.Body</li>
+                <div class="surface-card"><p class="text-muted mb-0">No courses are available in this semester.</p></div>
             }
-        </ul>
-    }
+            else
+            {
+                <div class="course-grid" id="available-courses">
+                    @foreach (var course in Model.Available)
+                    {
+                        <div class="course-card">
+                            <span class="course-code">@course.Code</span>
+                            <h3>@course.Title</h3>
+                            <form asp-action="Enroll" method="post">
+                                <input type="hidden" name="semesterId" value="@Model.SemesterId" />
+                                <input type="hidden" name="courseId" value="@course.Id" />
+                                <button type="submit" class="btn btn-primary btn-sm">Enroll</button>
+                            </form>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-xl-4">
+            <div class="semester-panel">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="h5 mb-0">Your semester</h2>
+                    <span class="count-pill">@Model.Enrolled.Count / @limit</span>
+                </div>
+                <p class="text-muted small mt-1 mb-0">@Math.Max(limit - Model.Enrolled.Count, 0) more courses to fill your semester.</p>
+                <div class="progress-segments">
+                    @for (var i = 0; i < limit; i++)
+                    {
+                        <span class="@(i < Model.Enrolled.Count ? "filled" : "")"></span>
+                    }
+                </div>
+                @if (Model.Enrolled.Count == 0)
+                {
+                    <p class="text-muted small">You have no enrollments in this semester.</p>
+                }
+                <ul class="semester-list" id="my-courses">
+                    @foreach (var enrolled in Model.Enrolled)
+                    {
+                        <li>
+                            <div><span class="course-code">@enrolled.Code</span><span class="course-title">@enrolled.Title</span></div>
+                            <form asp-action="Withdraw" method="post">
+                                <input type="hidden" name="semesterId" value="@Model.SemesterId" />
+                                <input type="hidden" name="courseId" value="@enrolled.Id" />
+                                <button type="submit" class="icon-btn" title="Withdraw" aria-label="Withdraw from @enrolled.Code"><i class="bi bi-x-lg"></i></button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+                <a class="btn btn-primary w-100" asp-controller="Chats" asp-action="Index">Go to my chats &rarr;</a>
+            </div>
+        </div>
+    </div>
 }

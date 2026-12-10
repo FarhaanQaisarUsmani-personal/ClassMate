@@ -1,40 +1,46 @@
 @model IReadOnlyList<AdminUserRow>
 @{
-    ViewData["Title"] = "Manage users";
+    ViewData["Title"] = "Admin console";
+    Layout = "_Layout";
+    var disabledCount = Model.Count(u => u.IsDisabled);
 }
 
-<h1>Manage users</h1>
+<div class="page-heading">
+    <h1>Campus overview</h1>
+    <p>A healthy campus community starts here.</p>
+</div>
 @if (TempData["AdminUsersStatus"] is string message)
 {
-    <p role="status">@message</p>
+    <p class="alert alert-info status-banner" role="status">@message</p>
 }
-<div class="table-responsive">
+
+<div class="stat-grid">
+    <div class="stat-card"><span>Total users</span><strong>@Model.Count</strong></div>
+    <div class="stat-card"><span>Active</span><strong>@(Model.Count - disabledCount)</strong></div>
+    <div class="stat-card"><span>Disabled</span><strong>@disabledCount</strong></div>
+</div>
+
+<div class="table-card">
     <table class="table">
-        <thead>
-            <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Institution</th>
-                <th scope="col">Roles</th>
-                <th scope="col">Status</th>
-                <th scope="col">Action</th>
-            </tr>
-        </thead>
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Institution</th><th scope="col">Roles</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
         <tbody>
             @foreach (var user in Model)
             {
                 <tr>
-                    <td>@user.DisplayName</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar-chip avatar-sm">@user.DisplayName?.FirstOrDefault()</span>
+                            <span class="fw-semibold">@user.DisplayName</span>
+                        </div>
+                    </td>
                     <td>@user.Email</td>
                     <td>@user.InstitutionName</td>
                     <td>@string.Join(", ", user.Roles)</td>
-                    <td>@(user.IsDisabled ? "Disabled" : "Enabled")</td>
+                    <td><span class="status-pill@(user.IsDisabled ? " status-muted" : "")">@(user.IsDisabled ? "Disabled" : "Enabled")</span></td>
                     <td>
                         @if (!user.IsDisabled && user.Roles.Contains("Student") && !user.Roles.Contains("Admin"))
                         {
-                            <form asp-action="Disable" asp-route-id="@user.Id" method="post">
-                                <button type="submit" class="btn btn-outline-danger">Disable</button>
-                            </form>
+                            <form asp-action="Disable" asp-route-id="@user.Id" method="post"><button type="submit" class="btn btn-outline-secondary btn-sm">Disable</button></form>
                         }
                     </td>
                 </tr>

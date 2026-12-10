@@ -1,45 +1,59 @@
 @model ClassMate.Models.CourseConversation
 @{
     ViewData["Title"] = Model.Title;
+    Layout = "_Layout";
 }
 
-<p><a asp-action="Index">All chats</a></p>
-<h1>@Model.CourseCode @Model.Title</h1>
+<a asp-action="Index" class="back-link">&larr; All conversations</a>
 
-<div class="border rounded p-3 mb-3">
-    @if (Model.Messages.Count == 0)
+<div class="chat-panel">
+    <div class="chat-panel-header d-flex justify-content-between align-items-center gap-3">
+        <div>
+            <span class="course-code">@Model.CourseCode</span>
+            <h1 class="h5 mt-1 mb-0">@Model.Title</h1>
+        </div>
+        @if (Model.IsArchived)
+        {
+            <span class="status-pill status-muted">Archived</span>
+        }
+        else
+        {
+            <span class="status-pill">Active</span>
+        }
+    </div>
+
+    <div class="chat-messages">
+        @if (Model.Messages.Count == 0)
+        {
+            <p class="text-muted mb-0">No messages yet. Say hello!</p>
+        }
+        else
+        {
+            @foreach (var message in Model.Messages)
+            {
+                <div class="chat-message">
+                    <div class="chat-message-meta"><strong>@message.SenderName</strong><small class="text-muted">@message.SentAtUtc.ToLocalTime().ToString("MMM d, h:mm tt")</small></div>
+                    <div class="chat-message-body">@message.Body</div>
+                </div>
+            }
+        }
+    </div>
+
+    @if (TempData["ChatError"] != null)
     {
-        <p class="text-muted mb-0">No messages yet. Say hello!</p>
+        <div class="alert alert-danger status-banner mx-3" role="alert">@TempData["ChatError"]</div>
+    }
+
+    @if (Model.IsArchived)
+    {
+        <div class="chat-composer text-muted">This chat is archived and read-only.</div>
     }
     else
     {
-        @foreach (var message in Model.Messages)
-        {
-            <div class="mb-2">
-                <strong>@message.SenderName</strong>
-                <small class="text-muted">@message.SentAtUtc.ToLocalTime().ToString("MMM d, h:mm tt")</small>
-                <div>@message.Body</div>
-            </div>
-        }
+        <form asp-action="Send" asp-route-id="@Model.Id" method="post" class="chat-composer">
+            <input type="text" name="body" class="form-control" maxlength="4000" placeholder="Write a message" autocomplete="off" required />
+            <button type="submit" class="btn btn-primary" aria-label="Send"><i class="bi bi-send"></i></button>
+        </form>
     }
 </div>
-
-@if (TempData["ChatError"] != null)
-{
-    <div class="alert alert-danger" role="alert">@TempData["ChatError"]</div>
-}
-
-@if (Model.IsArchived)
-{
-    <div class="alert alert-secondary" role="status">This chat is archived and read-only.</div>
-}
-else
-{
-    <form asp-action="Send" asp-route-id="@Model.Id" method="post">
-        <div class="input-group">
-            <input type="text" name="body" class="form-control" maxlength="4000" placeholder="Type a message" autocomplete="off" required />
-            <button type="submit" class="btn btn-primary">Send</button>
-        </div>
-    </form>
-    <p class="mt-2"><a asp-action="Details" asp-route-id="@Model.Id">Refresh</a></p>
-}
+<p class="mt-2 mb-0 small"><a asp-action="Details" asp-route-id="@Model.Id">Refresh conversation</a></p>

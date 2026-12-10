@@ -1,24 +1,40 @@
 @model List<ClassMate.Models.CourseConversation>
 @{
-    ViewData["Title"] = "Chats";
+    ViewData["Title"] = "Messages";
+    Layout = "_Layout";
 }
 
-<h1>Chats</h1>
+<div class="page-heading">
+    <h1>Your conversations</h1>
+    <p>Good conversations start with something in common.</p>
+</div>
 
 @if (Model.Count == 0)
 {
-    <p>You have no chats yet. Enroll in a course on the <a asp-controller="Courses" asp-action="Index">Courses</a> page to join its chat.</p>
+    <div class="surface-card text-center py-5">
+        <h2 class="h4">No chats yet</h2>
+        <p class="text-muted">Enroll in a course first, then its chat will appear here.</p>
+        <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">Browse courses</a>
+    </div>
 }
 else
 {
-    <div class="list-group">
+    <div class="conversation-list">
         @foreach (var chat in Model)
         {
-            <a class="list-group-item list-group-item-action" asp-action="Details" asp-route-id="@chat.Id">
-                <strong>@chat.CourseCode</strong> @chat.Title
+            <a class="conversation-row" asp-action="Details" asp-route-id="@chat.Id">
+                <span class="avatar-chip"><i class="bi bi-chat-dots"></i></span>
+                <span class="conversation-text">
+                    <strong>@chat.Title</strong>
+                    <small>@chat.CourseCode</small>
+                </span>
                 @if (chat.IsArchived)
                 {
-                    <span class="badge bg-secondary">Archived</span>
+                    <span class="status-pill status-muted">Archived</span>
+                }
+                else
+                {
+                    <span class="status-pill">Active</span>
                 }
             </a>
         }
