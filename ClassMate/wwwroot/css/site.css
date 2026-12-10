@@ -100,7 +100,35 @@ a:hover { color: var(--classmate-primary-dark); }
     font-weight: 800;
 }
 
+/* Registration Page */
 
+.form-label {
+    color: var(--classmate-ink);
+    font-weight: 650;
+}
+
+.btn {
+    border-radius: .65rem;
+    font-weight: 650;
+    padding: .65rem 1rem;
+}
+
+.btn-primary {
+    background: var(--classmate-primary);
+    border-color: var(--classmate-primary);
+}
+
+    .btn-primary:hover, .btn-primary:focus {
+        background: var(--classmate-primary-dark);
+        border-color: var(--classmate-primary-dark);
+    }
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.2rem;
+}
+
+/*Media*/
 
 @media (max-width: 767.98px) {
     .page-shell {
