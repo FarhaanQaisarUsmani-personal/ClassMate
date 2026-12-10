@@ -3,25 +3,32 @@
     ViewData["Title"] = "Sign in";
 }
 
-<h1>Sign in</h1>
+<div class="page-heading text-center">
+    <h1 class="mt-2">Welcome back</h1>
+    <p class="mx-auto">Sign in to see your courses and continue the conversation.</p>
+</div>
+
 @if (TempData["LogoutStatus"] is string message)
 {
-    <p role="status">@message</p>
+    <p class="alert alert-info status-banner" role="status">@message</p>
 }
-<form asp-action="Login" method="post">
-    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-    <div class="mb-3">
-        <label asp-for="Email" class="form-label"></label>
-        <input asp-for="Email" type="email" autocomplete="username" class="form-control" />
-        <span asp-validation-for="Email" class="text-danger"></span>
-    </div>
-    <div class="mb-3">
-        <label asp-for="Password" class="form-label"></label>
-        <input asp-for="Password" autocomplete="current-password" class="form-control" />
-        <span asp-validation-for="Password" class="text-danger"></span>
-    </div>
-    <button type="submit" class="btn btn-primary">Sign in</button>
-</form>
+
+<div class="form-card">
+    <form asp-action="Login" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" type="email" autocomplete="username" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" autocomplete="current-password" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Sign in</button>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

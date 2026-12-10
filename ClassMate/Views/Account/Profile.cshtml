@@ -3,33 +3,56 @@
     ViewData["Title"] = "Profile";
 }
 
-<h1>Profile</h1>
+<div class="page-heading">
+    <span class="section-label">Account</span>
+    <h1 class="mt-2">Your profile</h1>
+    <p>Manage your display name and access the tools available to you.</p>
+</div>
+
 @if (TempData["ProfileSaved"] is string message)
 {
-    <p role="status">@message</p>
+    <p class="alert alert-success status-banner" role="status">@message</p>
 }
-<dl>
-    <dt>Email</dt>
-    <dd>@Model.Profile.Email</dd>
-    <dt>Institution</dt>
-    <dd>@Model.Profile.InstitutionName</dd>
-</dl>
-@if (Model.CanManageUsers)
-{
-    <p><a asp-controller="AdminUsers" asp-action="Index">Manage users</a></p>
-}
-<form asp-action="Profile" method="post" class="mb-3">
-    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-    <div class="mb-3">
-        <label asp-for="Form.DisplayName" class="form-label"></label>
-        <input asp-for="Form.DisplayName" class="form-control" autocomplete="name" />
-        <span asp-validation-for="Form.DisplayName" class="text-danger"></span>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="surface-card h-100">
+            <span class="section-label">Student details</span>
+            <dl class="row mt-3 mb-0">
+                <dt class="col-sm-4">Email</dt>
+                <dd class="col-sm-8">@Model.Profile.Email</dd>
+                <dt class="col-sm-4">Institution</dt>
+                <dd class="col-sm-8">@Model.Profile.InstitutionName</dd>
+            </dl>
+            @if (Model.CanManageUsers)
+            {
+                <hr />
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-primary" asp-controller="AdminUsers" asp-action="Index">Manage users</a>
+                    <a class="btn btn-outline-primary" asp-controller="AdminChats" asp-action="Index">Manage chats</a>
+                </div>
+            }
+        </div>
     </div>
-    <button type="submit" class="btn btn-primary">Save profile</button>
-</form>
-<form asp-action="Logout" method="post">
-    <button type="submit" class="btn btn-outline-secondary">Sign out</button>
-</form>
+    <div class="col-lg-7">
+        <div class="form-card h-100">
+            <form asp-action="Profile" method="post" class="mb-4">
+                <span class="section-label">Personalize</span>
+                <h2 class="h4 mt-1">Update your display name</h2>
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Form.DisplayName" class="form-label"></label>
+                    <input asp-for="Form.DisplayName" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="Form.DisplayName" class="text-danger small"></span>
+                </div>
+                <button type="submit" class="btn btn-primary">Save profile</button>
+            </form>
+            <form asp-action="Logout" method="post">
+                <button type="submit" class="btn btn-outline-secondary">Sign out</button>
+            </form>
+        </div>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
