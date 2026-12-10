@@ -70,7 +70,7 @@ a:hover { color: var(--classmate-primary-dark); }
 
 
 /* 4. App shell (_Layout.cshtml) */
-.app-shell { display: grid; grid-template-columns: 15.5rem 1fr; min-height: 100vh; }
+.app-shell { display: grid; grid-template-columns: minmax(13rem, 15.5rem) minmax(0, 1fr); min-height: 100vh; }
 .app-sidebar { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: .5rem; height: 100vh; padding: 1.25rem 1rem; background: #fff; border-right: 1px solid var(--classmate-border); }
 .side-tagline { margin: -.25rem 0 .5rem .15rem; color: var(--classmate-muted); font-size: .65rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .side-nav { display: flex; flex-direction: column; gap: .5rem; }
@@ -86,7 +86,7 @@ a:hover { color: var(--classmate-primary-dark); }
 .app-main { min-width: 0; background: var(--classmate-background); }
 .app-topbar { display: flex; justify-content: space-between; align-items: center; padding: .9rem 2rem; background: #fff; border-bottom: 1px solid var(--classmate-border); }
 .crumbs { color: var(--classmate-ink); font-size: .85rem; font-weight: 600; }
-.app-content { max-width: 72rem; padding: 2rem; }
+.app-content { width: 100%; max-width: 100rem; padding: clamp(2rem, 3vw, 3.5rem); }
 
 
 /* 5. Shared parts */
@@ -200,9 +200,9 @@ a:hover { color: var(--classmate-primary-dark); }
 .auth-kicker { color: var(--classmate-accent); font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
 .auth-headline { margin: .75rem 0; font-size: clamp(1.9rem, 3.2vw, 2.75rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
 .auth-aside p { color: rgba(255, 255, 255, .75); }
-.auth-main { display: flex; flex-direction: column; padding: 2rem; background: #fff; }
+.auth-main { display: flex; flex-direction: column; min-width: 0; padding: 2rem; background: #fff; }
 .auth-topbar a { color: var(--classmate-muted); font-size: .9rem; text-decoration: none; }
-.auth-card { width: 100%; max-width: 26rem; margin: 3rem auto auto; padding: 2rem 0; }
+.auth-card { width: min(100%, 26rem); margin: 3rem auto auto; padding: 2rem 0; }
 .auth-card h1 { font-weight: 700; letter-spacing: -.03em; }
 .auth-card .sub { color: var(--classmate-muted); }
 
@@ -214,16 +214,26 @@ a:hover { color: var(--classmate-primary-dark); }
 }
 
 @media (max-width: 991.98px) {
-  .app-shell { grid-template-columns: 1fr; }
-  .app-sidebar { position: static; flex-direction: row; flex-wrap: wrap; align-items: center; height: auto; padding: .75rem 1rem; border-right: 0; border-bottom: 1px solid var(--classmate-border); }
-  .side-tagline, .side-label { display: none; }
-  .side-nav { flex: 1; flex-direction: row; flex-wrap: wrap; }
-  .side-footer { margin: 0; padding: 0; border: 0; }
-  .app-topbar { padding: .75rem 1.25rem; }
-  .app-content { padding: 1.25rem; }
-
   .intro-section, .band, .steps-row, .feature-grid, .split-2 { grid-template-columns: 1fr; }
   .intro-section { gap: 1.5rem; }
   .auth-shell { grid-template-columns: 1fr; }
   .auth-aside { display: none; }
+}
+
+@media (max-width: 575.98px) {
+  .app-sidebar { padding: 1rem .75rem; }
+  .app-topbar { padding: .75rem 1rem; }
+  .app-content { padding: 1rem; }
+  .page-heading { margin-bottom: 1.25rem; }
+  .page-heading h1 { font-size: 1.75rem; }
+  .surface-card { padding: 1rem; }
+  .profile-banner { align-items: flex-start; padding: 1rem; }
+  .intro-title { font-size: clamp(2.1rem, 12vw, 3rem); }
+  .intro-visual { min-height: 220px; padding: 1rem; }
+  .band { padding: 1.25rem; }
+  .feature-card, .dark-panel, .cta-lime { padding: 1.25rem; }
+  .chat-panel-header, .chat-messages { padding: 1rem; }
+  .chat-composer { padding: .75rem; }
+  .chat-composer .btn { padding-inline: .8rem; }
+  .table-card td, .table-card th { padding: .75rem; }
 }
