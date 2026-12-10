@@ -1,22 +1,32 @@
-html {
-  font-size: 14px;
-}
-
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+:root {
+  --classmate-ink: #17233c;
+  --classmate-muted: #68748a;
+  --classmate-primary: #3157d5;
+  --classmate-primary-dark: #2443ae;
+  --classmate-accent: #14b8a6;
+  --classmate-surface: #ffffff;
+  --classmate-background: #f4f7fb;
+  --classmate-border: #e2e8f2;
+  --classmate-shadow: 0 16px 40px rgba(23, 35, 60, .08);
 }
 
 html {
+  font-size: 15px;
   position: relative;
   min-height: 100%;
 }
 
-body {
-  margin-bottom: 60px;
+@media (min-width: 768px) {
+  html { font-size: 16px; }
 }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--classmate-background);
+  color: var(--classmate-ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+a { color: var(--classmate-primary); }
+a:hover { color: var(--classmate-primary-dark); }
