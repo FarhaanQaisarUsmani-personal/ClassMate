@@ -13,6 +13,7 @@ namespace ClassMate
             builder.Services.AddControllersWithViews(options =>
                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
             builder.Services.AddDistributedMemoryCache();
+            builder.Services.AddScoped<DashboardService>();
             builder.Services.AddSession(options =>
             {
                 options.IdleTimeout = TimeSpan.FromMinutes(30);

@@ -4,13 +4,14 @@ using ClassMate_API.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClassMate_API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
             // MVC filter services provide anti-forgery validation for cookie-authenticated JSON requests.
@@ -19,8 +20,14 @@ namespace ClassMate_API
             builder.Services.AddProblemDetails();
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
-            builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(
-                builder.Configuration.GetConnectionString("DefaultConnection")));
+            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+            if (builder.Environment.IsDevelopment())
+            {
+                var sqlite = new SqliteConnectionStringBuilder(connectionString);
+                sqlite.DataSource = Path.GetFullPath(sqlite.DataSource, builder.Environment.ContentRootPath);
+                connectionString = sqlite.ToString();
+            }
+            builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlite(connectionString));
             builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
             {
                 options.User.RequireUniqueEmail = true;
@@ -84,6 +91,7 @@ namespace ClassMate_API
             app.UseExceptionHandler();
             if (app.Environment.IsDevelopment())
             {
+                await DevelopmentDemo.InitializeAsync(app.Services, app.Configuration, app.Logger);
                 app.UseSwagger();
                 app.UseSwaggerUI();
             }
@@ -95,7 +103,7 @@ namespace ClassMate_API
             app.UseAuthentication();
             app.UseAuthorization();
             app.MapControllers();
-            app.Run();
+            await app.RunAsync();
         }
     }
 }

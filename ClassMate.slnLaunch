@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "ClassMate — API + MVC",
+    "Projects": [
+      {
+        "Path": "ClassMate-API\\ClassMate-API.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      },
+      {
+        "Path": "ClassMate\\ClassMate-MVC.csproj",
+        "Action": "Start",
+        "DebugTarget": "https"
+      }
+    ]
+  }
+]

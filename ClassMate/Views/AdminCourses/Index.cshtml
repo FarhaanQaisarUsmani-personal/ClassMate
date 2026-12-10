@@ -1,0 +1,148 @@
+@model AdminCoursesPage
+@{
+    ViewData["Title"] = "Manage courses";
+    var editing = Model.EditId.HasValue;
+    var institutionNames = Model.Institutions.ToDictionary(item => item.Id, item => item.Name);
+    var semesterNames = Model.Semesters.ToDictionary(item => item.Id, item => item.Name);
+}
+
+<header class="page-heading"><h1>Manage courses</h1></header>
+@if (TempData["CourseStatus"] is string status)
+{
+    <p class="alert alert-success" role="status">@status</p>
+}
+@if (TempData["CourseError"] is string error)
+{
+    <p class="alert alert-danger" role="alert">@error</p>
+}
+
+<section class="surface-card mb-4" aria-labelledby="course-form-heading">
+    <h2 class="h5" id="course-form-heading">@(editing ? "Edit course" : "Add course")</h2>
+    <form asp-action="Save" asp-route-institutionId="@Model.InstitutionId" asp-route-semesterId="@Model.SemesterId"
+          asp-route-editId="@Model.EditId" method="post" data-course-scope>
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label asp-for="Form.InstitutionId" class="form-label">Institution</label>
+                @if (editing)
+                {
+                    <input asp-for="Form.InstitutionId" type="hidden" />
+                    <p class="form-control mb-0">@institutionNames.GetValueOrDefault(Model.Form.InstitutionId)</p>
+                }
+                else
+                {
+                    <select asp-for="Form.InstitutionId" class="form-select" data-course-institution>
+                        <option value="">Select an institution</option>
+                        @foreach (var institution in Model.Institutions)
+                        {
+                            <option value="@institution.Id">@institution.Name</option>
+                        }
+                    </select>
+                }
+                <span asp-validation-for="Form.InstitutionId" class="text-danger"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Form.SemesterId" class="form-label">Semester</label>
+                @if (editing)
+                {
+                    <input asp-for="Form.SemesterId" type="hidden" />
+                    <p class="form-control mb-0">@semesterNames.GetValueOrDefault(Model.Form.SemesterId)</p>
+                }
+                else
+                {
+                    <select asp-for="Form.SemesterId" class="form-select" data-course-semester>
+                        <option value="">Select a semester</option>
+                        @foreach (var semester in Model.Semesters)
+                        {
+                            <option value="@semester.Id" data-institution="@semester.InstitutionId">@semester.Name — @institutionNames.GetValueOrDefault(semester.InstitutionId)</option>
+                        }
+                    </select>
+                }
+                <span asp-validation-for="Form.SemesterId" class="text-danger"></span>
+            </div>
+            <div class="col-sm-4">
+                <label asp-for="Form.Code" class="form-label"></label>
+                <input asp-for="Form.Code" class="form-control" />
+                <span asp-validation-for="Form.Code" class="text-danger"></span>
+            </div>
+            <div class="col-sm-8">
+                <label asp-for="Form.Title" class="form-label"></label>
+                <input asp-for="Form.Title" class="form-control" />
+                <span asp-validation-for="Form.Title" class="text-danger"></span>
+            </div>
+        </div>
+        <button class="btn btn-primary mt-3" type="submit">@(editing ? "Save changes" : "Add course")</button>
+        @if (editing)
+        {
+            <a class="btn btn-light mt-3" asp-action="Index" asp-route-institutionId="@Model.InstitutionId" asp-route-semesterId="@Model.SemesterId">Cancel</a>
+        }
+    </form>
+</section>
+
+<section class="surface-card" aria-labelledby="course-list-heading">
+    <h2 class="h5" id="course-list-heading">Courses</h2>
+    <form asp-action="Index" method="get" class="row g-3 align-items-end mb-3" data-course-scope>
+        <div class="col-sm">
+            <label for="filter-institution" class="form-label">Institution</label>
+            <select id="filter-institution" name="institutionId" class="form-select" data-course-institution>
+                <option value="">All institutions</option>
+                @foreach (var institution in Model.Institutions)
+                {
+                    <option value="@institution.Id" selected="@(institution.Id == Model.InstitutionId)">@institution.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm">
+            <label for="filter-semester" class="form-label">Semester</label>
+            <select id="filter-semester" name="semesterId" class="form-select" data-course-semester>
+                <option value="">All semesters</option>
+                @foreach (var semester in Model.Semesters)
+                {
+                    <option value="@semester.Id" data-institution="@semester.InstitutionId" selected="@(semester.Id == Model.SemesterId)">@semester.Name — @institutionNames.GetValueOrDefault(semester.InstitutionId)</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-auto"><button type="submit" class="btn btn-outline-primary">Apply filters</button></div>
+    </form>
+    @if (Model.Courses.Count == 0)
+    {
+        <p class="text-muted mb-0">No courses match the selected filters.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th scope="col">Code</th><th scope="col">Title</th><th scope="col">Institution</th><th scope="col">Semester</th><th scope="col">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var course in Model.Courses)
+                    {
+                        <tr>
+                            <th scope="row"><span class="course-code">@course.Code</span></th>
+                            <td>@course.Title</td>
+                            <td>@institutionNames.GetValueOrDefault(course.InstitutionId)</td>
+                            <td>@semesterNames.GetValueOrDefault(course.SemesterId)</td>
+                            <td>
+                                <div class="d-flex flex-wrap align-items-start gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" asp-action="Index" asp-route-editId="@course.Id"
+                                       asp-route-institutionId="@Model.InstitutionId" asp-route-semesterId="@Model.SemesterId">Edit</a>
+                                    <details>
+                                        <summary class="btn btn-sm btn-outline-danger">Remove</summary>
+                                        <form asp-action="Remove" asp-route-id="@course.Id" asp-route-institutionId="@Model.InstitutionId"
+                                              asp-route-semesterId="@Model.SemesterId" method="post" class="mt-2">
+                                            <p class="small mb-2">Remove @course.Code from this semester?</p>
+                                            <button class="btn btn-sm btn-danger" type="submit">Confirm removal</button>
+                                        </form>
+                                    </details>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
