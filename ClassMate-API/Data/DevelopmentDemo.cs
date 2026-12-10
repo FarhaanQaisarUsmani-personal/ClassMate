@@ -1,4 +1,5 @@
 using ClassMate_API.Identity;
+using ClassMate_API.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,7 +14,12 @@ internal static class DevelopmentDemo
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         logger.LogInformation("Development SQLite database: {Database}", db.Database.GetDbConnection().DataSource);
+        var newDatabase = !(await db.Database.GetAppliedMigrationsAsync()).Any();
         await db.Database.MigrateAsync();
+        if (newDatabase || configuration.GetValue<bool>("DevelopmentDemo:ImportCourseCatalog"))
+        {
+            await DevelopmentCourseCatalog.ImportAsync(db, scope.ServiceProvider.GetRequiredService<ICourseService>());
+        }
 
         var password = configuration["DevelopmentDemo:AdminPassword"];
         if (string.IsNullOrWhiteSpace(password))
