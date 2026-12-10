@@ -1,34 +1,32 @@
 @model LoginForm
 @{
     ViewData["Title"] = "Sign in";
+    Layout = "_AuthLayout";
 }
 
-<div class="page-heading text-center">
-    <h1 class="mt-2">Welcome back</h1>
-    <p class="mx-auto">Sign in to see your courses and continue the conversation.</p>
-</div>
+<h1 class="h2">Welcome back.</h1>
+<p class="sub mb-4">Your classmates are just a conversation away.</p>
 
 @if (TempData["LogoutStatus"] is string message)
 {
     <p class="alert alert-info status-banner" role="status">@message</p>
 }
 
-<div class="form-card">
-    <form asp-action="Login" method="post">
-        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label"></label>
-            <input asp-for="Email" type="email" autocomplete="username" class="form-control" />
-            <span asp-validation-for="Email" class="text-danger small"></span>
-        </div>
-        <div class="mb-4">
-            <label asp-for="Password" class="form-label"></label>
-            <input asp-for="Password" autocomplete="current-password" class="form-control" />
-            <span asp-validation-for="Password" class="text-danger small"></span>
-        </div>
-        <button type="submit" class="btn btn-primary w-100">Sign in</button>
-    </form>
-</div>
+<form asp-action="Login" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" type="email" autocomplete="username" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger small"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" autocomplete="current-password" class="form-control" />
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Log in &rarr;</button>
+</form>
+<p class="text-center text-muted small mt-4 mb-0">New to ClassMate? <a asp-controller="Registration" asp-action="Index">Create an account</a>.</p>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

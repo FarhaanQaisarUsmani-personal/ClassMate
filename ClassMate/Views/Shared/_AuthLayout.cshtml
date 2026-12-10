@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - ClassMate</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="auth-shell">
+        <aside class="auth-aside">
+            <a class="navbar-brand brand-lockup brand-lockup-light" asp-controller="Home" asp-action="Index">
+                <span>ClassMate</span>
+            </a>
+            <div>
+                <span class="auth-kicker">Your campus. Your people.</span>
+                <h2 class="auth-headline">@(ViewData["AsideHeadline"] ?? "Your next great connection is in your next class.")</h2>
+                <p>A study partner. A project teammate. Someone who just gets it.</p>
+            </div>
+        </aside>
+        <main class="auth-main">
+            <div class="auth-topbar"><a asp-controller="Home" asp-action="Index">&larr; Back to home</a></div>
+            <div class="auth-card">
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

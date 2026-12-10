@@ -1,21 +1,27 @@
 @model ClassMate.Models.CourseConversation
 @{
     ViewData["Title"] = Model.Title;
+    Layout = "_Layout";
 }
 
-<div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
-    <a asp-action="Index" class="text-decoration-none">&larr; All chats</a>
-    @if (!Model.IsArchived)
-    {
-        <span class="badge rounded-pill text-bg-success align-self-start align-self-sm-center">Active chat</span>
-    }
-</div>
+<a asp-action="Index" class="back-link">&larr; All conversations</a>
 
 <div class="chat-panel">
-    <div class="chat-panel-header">
-        <span class="section-label">@Model.CourseCode</span>
-        <h1 class="h3 mt-1 mb-0">@Model.Title</h1>
+    <div class="chat-panel-header d-flex justify-content-between align-items-center gap-3">
+        <div>
+            <span class="course-code">@Model.CourseCode</span>
+            <h1 class="h5 mt-1 mb-0">@Model.Title</h1>
+        </div>
+        @if (Model.IsArchived)
+        {
+            <span class="status-pill status-muted">Archived</span>
+        }
+        else
+        {
+            <span class="status-pill">Active</span>
+        }
     </div>
+
     <div class="chat-messages">
         @if (Model.Messages.Count == 0)
         {
@@ -32,27 +38,22 @@
             }
         }
     </div>
-</div>
 
-@if (TempData["ChatError"] != null)
-{
-    <div class="alert alert-danger status-banner mt-3" role="alert">@TempData["ChatError"]</div>
-}
+    @if (TempData["ChatError"] != null)
+    {
+        <div class="alert alert-danger status-banner mx-3" role="alert">@TempData["ChatError"]</div>
+    }
 
-@if (Model.IsArchived)
-{
-    <div class="alert alert-secondary status-banner mt-3" role="status">This chat is archived and read-only.</div>
-}
-else
-{
-    <div class="surface-card mt-3">
-        <span class="section-label">Send a message</span>
-        <form asp-action="Send" asp-route-id="@Model.Id" method="post" class="mt-2">
-            <div class="input-group">
-                <input type="text" name="body" class="form-control" maxlength="4000" placeholder="Type a message" autocomplete="off" required />
-                <button type="submit" class="btn btn-primary">Send</button>
-            </div>
+    @if (Model.IsArchived)
+    {
+        <div class="chat-composer text-muted">This chat is archived and read-only.</div>
+    }
+    else
+    {
+        <form asp-action="Send" asp-route-id="@Model.Id" method="post" class="chat-composer">
+            <input type="text" name="body" class="form-control" maxlength="4000" placeholder="Write a message" autocomplete="off" required />
+            <button type="submit" class="btn btn-primary" aria-label="Send"><i class="bi bi-send"></i></button>
         </form>
-        <p class="mt-2 mb-0 small"><a asp-action="Details" asp-route-id="@Model.Id">Refresh</a></p>
-    </div>
-}
+    }
+</div>
+<p class="mt-2 mb-0 small"><a asp-action="Details" asp-route-id="@Model.Id">Refresh conversation</a></p>

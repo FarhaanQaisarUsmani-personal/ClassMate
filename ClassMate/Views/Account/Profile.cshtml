@@ -1,12 +1,13 @@
 @model ProfilePage
 @{
-    ViewData["Title"] = "Profile";
+    ViewData["Title"] = "My profile";
+    Layout = "_Layout";
+    var name = string.IsNullOrWhiteSpace(Model.Form.DisplayName) ? "Student" : Model.Form.DisplayName.Trim();
 }
 
 <div class="page-heading">
-    <span class="section-label">Account</span>
-    <h1 class="mt-2">Your profile</h1>
-    <p>Manage your display name and access the tools available to you.</p>
+    <h1>My profile</h1>
+    <p>A little about you. A lot of ways to connect.</p>
 </div>
 
 @if (TempData["ProfileSaved"] is string message)
@@ -14,41 +15,50 @@
     <p class="alert alert-success status-banner" role="status">@message</p>
 }
 
+<div class="profile-banner">
+    <div class="avatar-lg">@char.ToUpperInvariant(name[0])</div>
+    <div>
+        <h2 class="h3 mb-1">@name</h2>
+        <span class="status-pill">Verified student</span>
+        <p class="text-muted mb-0 mt-2">@Model.Profile.InstitutionName</p>
+    </div>
+</div>
+
 <div class="row g-4">
     <div class="col-lg-5">
-        <div class="surface-card h-100">
-            <span class="section-label">Student details</span>
-            <dl class="row mt-3 mb-0">
-                <dt class="col-sm-4">Email</dt>
-                <dd class="col-sm-8">@Model.Profile.Email</dd>
-                <dt class="col-sm-4">Institution</dt>
-                <dd class="col-sm-8">@Model.Profile.InstitutionName</dd>
+        <div class="surface-card">
+            <h2 class="h5">Account details</h2>
+            <dl class="detail-list mt-3 mb-0">
+                <dt>Email</dt>
+                <dd>@Model.Profile.Email</dd>
+                <dt>University</dt>
+                <dd>@Model.Profile.InstitutionName</dd>
             </dl>
             @if (Model.CanManageUsers)
             {
                 <hr />
                 <div class="d-flex flex-wrap gap-2">
-                    <a class="btn btn-outline-primary" asp-controller="AdminUsers" asp-action="Index">Manage users</a>
-                    <a class="btn btn-outline-primary" asp-controller="AdminChats" asp-action="Index">Manage chats</a>
+                    <a class="btn btn-outline-primary btn-sm" asp-controller="AdminUsers" asp-action="Index">Manage users</a>
+                    <a class="btn btn-outline-primary btn-sm" asp-controller="AdminChats" asp-action="Index">Manage chats</a>
                 </div>
             }
         </div>
     </div>
     <div class="col-lg-7">
-        <div class="form-card h-100">
-            <form asp-action="Profile" method="post" class="mb-4">
-                <span class="section-label">Personalize</span>
-                <h2 class="h4 mt-1">Update your display name</h2>
+        <div class="surface-card">
+            <form asp-action="Profile" method="post">
+                <h2 class="h5">Profile information</h2>
+                <p class="text-muted small">This is how your classmates will see you.</p>
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
                 <div class="mb-3">
                     <label asp-for="Form.DisplayName" class="form-label"></label>
                     <input asp-for="Form.DisplayName" class="form-control" autocomplete="name" />
                     <span asp-validation-for="Form.DisplayName" class="text-danger small"></span>
                 </div>
-                <button type="submit" class="btn btn-primary">Save profile</button>
+                <button type="submit" class="btn btn-primary">Save changes</button>
             </form>
             <form asp-action="Logout" method="post">
-                <button type="submit" class="btn btn-outline-secondary">Sign out</button>
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Sign out</button>
             </form>
         </div>
     </div>
