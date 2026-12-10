@@ -3,28 +3,23 @@
     ViewData["Title"] = "Manage users";
 }
 
-<h1>Manage users</h1>
+<div class="page-heading">
+    <span class="section-label">Administration</span>
+    <h1 class="mt-2">Manage users</h1>
+    <p>Review account access for your institution.</p>
+</div>
 @if (TempData["AdminUsersStatus"] is string message)
 {
-    <p role="status">@message</p>
+    <p class="alert alert-info status-banner" role="status">@message</p>
 }
-<div class="table-responsive">
+<div class="table-card">
     <table class="table">
-        <thead>
-            <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Email</th>
-                <th scope="col">Institution</th>
-                <th scope="col">Roles</th>
-                <th scope="col">Status</th>
-                <th scope="col">Action</th>
-            </tr>
-        </thead>
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Institution</th><th scope="col">Roles</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
         <tbody>
             @foreach (var user in Model)
             {
                 <tr>
-                    <td>@user.DisplayName</td>
+                    <td class="fw-semibold">@user.DisplayName</td>
                     <td>@user.Email</td>
                     <td>@user.InstitutionName</td>
                     <td>@string.Join(", ", user.Roles)</td>
@@ -32,9 +27,7 @@
                     <td>
                         @if (!user.IsDisabled && user.Roles.Contains("Student") && !user.Roles.Contains("Admin"))
                         {
-                            <form asp-action="Disable" asp-route-id="@user.Id" method="post">
-                                <button type="submit" class="btn btn-outline-danger">Disable</button>
-                            </form>
+                            <form asp-action="Disable" asp-route-id="@user.Id" method="post"><button type="submit" class="btn btn-outline-danger btn-sm">Disable</button></form>
                         }
                     </td>
                 </tr>

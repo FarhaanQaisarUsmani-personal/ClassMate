@@ -65,6 +65,31 @@ namespace ClassMate_API
                 options.AddPolicy(ApplicationRoles.Student, policy => policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Student));
                 options.AddPolicy(ApplicationRoles.Admin, policy => policy.RequireAuthenticatedUser().RequireRole(ApplicationRoles.Admin));
             });
+
+            //Allows admin bypass, comment out the above authorization policy first.
+            //builder.Services.AddAuthorization(options =>
+            //{
+            //    options.AddPolicy(ApplicationRoles.Student,
+            //        policy => policy.RequireAuthenticatedUser()
+            //                        .RequireRole(ApplicationRoles.Student));
+
+            //    options.AddPolicy(ApplicationRoles.Admin, policy =>
+            //    {
+            //        if (builder.Environment.IsDevelopment())
+            //        {
+            //            // Temporary local-development bypass:
+            //            // any authenticated user can access admin endpoints.
+            //            policy.RequireAuthenticatedUser();
+            //        }
+            //        else
+            //        {
+            //            policy.RequireAuthenticatedUser()
+            //                  .RequireRole(ApplicationRoles.Admin);
+            //        }
+            //    });
+            //});
+
+
             builder.Services.AddHttpContextAccessor();
             builder.Services.AddScoped<IRequestUser, RequestUser>();
             builder.Services.AddScoped<IInstitutionService, InstitutionService>();

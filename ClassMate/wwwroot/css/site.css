@@ -189,6 +189,25 @@ a:hover { color: var(--classmate-primary-dark); }
     overflow-wrap: anywhere;
 }
 
+/* Admin Page */
+.table-card {
+    overflow-x: auto;
+    background: #fff;
+    border: 1px solid var(--classmate-border);
+    border-radius: 1rem;
+    box-shadow: var(--classmate-shadow);
+}
+
+    .table-card .table {
+        margin-bottom: 0;
+    }
+
+
+    .table-card td, .table-card th {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
 /*Media*/
 
 @media (max-width: 767.98px) {
