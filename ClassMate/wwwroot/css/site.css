@@ -1,3 +1,4 @@
+/* Base styling*/
 :root {
   --classmate-ink: #17233c;
   --classmate-muted: #68748a;
@@ -30,3 +31,41 @@ body {
 
 a { color: var(--classmate-primary); }
 a:hover { color: var(--classmate-primary-dark); }
+
+
+/* _Layout.cshtml */
+.site-header {
+    background: linear-gradient(120deg, #17233c 0%, #263f82 58%, #3157d5 100%);
+    box-shadow: 0 4px 18px rgba(23, 35, 60, .16);
+}
+
+.nav-item-register {
+    margin-left: .4rem;
+}
+
+.page-shell {
+    min-height: calc(100vh - 142px);
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+}
+
+.site-footer {
+    padding: 1.25rem 0;
+    background: #fff;
+    color: var(--classmate-muted);
+    border-top: 1px solid var(--classmate-border);
+}
+
+    .site-footer a {
+        text-decoration: none;
+    }
+
+@media (max-width: 767.98px) {
+    .page-shell {
+        padding-top: 1.5rem;
+    }
+
+    .nav-item-register {
+        margin: .5rem 0 0;
+    }
+}
