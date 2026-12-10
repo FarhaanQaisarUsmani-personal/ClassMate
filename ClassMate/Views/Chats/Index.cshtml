@@ -3,24 +3,37 @@
     ViewData["Title"] = "Chats";
 }
 
-<h1>Chats</h1>
+<div class="page-heading">
+    <h1 class="mt-2">Your course chats</h1>
+    <p>Choose a conversation to catch up with classmates and send a message.</p>
+</div>
 
 @if (Model.Count == 0)
 {
-    <p>You have no chats yet. Enroll in a course on the <a asp-controller="Courses" asp-action="Index">Courses</a> page to join its chat.</p>
+    <div class="surface-card text-center py-5">
+        <h2 class="h4">No chats yet</h2>
+        <p class="text-muted">Enroll in a course first, then its chat will appear here.</p>
+        <a class="btn btn-primary" asp-controller="Courses" asp-action="Index">Browse courses</a>
+    </div>
 }
 else
 {
-    <div class="list-group">
-        @foreach (var chat in Model)
-        {
-            <a class="list-group-item list-group-item-action" asp-action="Details" asp-route-id="@chat.Id">
-                <strong>@chat.CourseCode</strong> @chat.Title
-                @if (chat.IsArchived)
-                {
-                    <span class="badge bg-secondary">Archived</span>
-                }
-            </a>
-        }
+    <div class="surface-card">
+        <div class="list-group list-group-flush">
+            @foreach (var chat in Model)
+            {
+                <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-0" asp-action="Details" asp-route-id="@chat.Id">
+                    <span><span class="course-code">@chat.CourseCode</span><span class="course-title">@chat.Title</span></span>
+                    @if (chat.IsArchived)
+                    {
+                        <span class="badge rounded-pill text-bg-secondary">Archived</span>
+                    }
+                    else
+                    {
+                        <span class="badge rounded-pill text-bg-success">Active</span>
+                    }
+                </a>
+            }
+        </div>
     </div>
 }

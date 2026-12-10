@@ -150,6 +150,44 @@ a:hover { color: var(--classmate-primary-dark); }
     font-weight: 650;
 }
 
+/*Chat Pages*/
+
+.chat-panel {
+    overflow: hidden;
+}
+
+.chat-panel-header {
+    padding: 1.25rem 1.35rem;
+    background: #f8faff;
+    border-bottom: 1px solid var(--classmate-border);
+}
+
+.chat-messages {
+    padding: 1.35rem;
+    min-height: 180px;
+}
+
+.chat-message {
+    padding: .75rem 0;
+    border-bottom: 1px solid #edf0f6;
+}
+
+    .chat-message:last-child {
+        border-bottom: 0;
+    }
+
+.chat-message-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    align-items: baseline;
+    margin-bottom: .2rem;
+}
+
+.chat-message-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
 /*Media*/
 
