@@ -16,7 +16,10 @@ namespace ClassMate.Controllers
         }
 
         [HttpGet]
-        public Task<IActionResult> Index(CancellationToken ct) => ShowFormAsync(new RegistrationForm(), ct);
+        public async Task<IActionResult> Index(CancellationToken ct) =>
+            await MvcApiSession.ReadAsync(HttpContext.Session, ct) is null
+                ? await ShowFormAsync(new RegistrationForm(), ct)
+                : RedirectToAction(nameof(HomeController.Dashboard), "Home");
 
         [HttpPost]
         [ValidateAntiForgeryToken]

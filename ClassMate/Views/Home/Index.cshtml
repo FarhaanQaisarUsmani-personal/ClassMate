@@ -1,8 +1,82 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Welcome";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="intro-section">
+    <div>
+        <span class="pill-label">A little more connected</span>
+        <h1 class="intro-title">Big campus.<br />Closer connections.</h1>
+        <p class="intro-lead">Meet the people already in your classes. Find a study partner, start a conversation, and make university feel a little more like you belong.</p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <a class="btn btn-primary" asp-controller="Registration" asp-action="Index">Find your people &rarr;</a>
+            <a class="btn btn-light" asp-controller="Account" asp-action="Login">Sign in</a>
+        </div>
+        <p class="intro-note">Free for students &middot; University email verified</p>
+    </div>
+    <div class="intro-visual">
+        <div class="class-preview">
+            <span class="section-label">Your course</span>
+            <h2 class="h5 mt-1 mb-1">Your next study group starts here.</h2>
+            <p class="text-muted small mb-0">Join a course and meet the classmates already in it.</p>
+        </div>
+    </div>
+</section>
+
+<section class="band home-section">
+    <strong>Less scrolling.<br />More belonging.</strong>
+    <div><strong>Your actual courses</strong><small>Find your built-in community.</small></div>
+    <div><strong>A better first message</strong><small>You already share a class.</small></div>
+    <div><strong>Campus-only connections</strong><small>Verified, like you.</small></div>
+</section>
+
+<section class="home-section">
+    <span class="section-label">Getting started</span>
+    <h2 class="h3 mt-2">Your people, in three simple steps.</h2>
+    <div class="steps-row">
+        <div class="step-item"><span class="step-number">01</span><h3 class="h6 mb-0">Make it official</h3><p>Sign up with your university email.</p></div>
+        <div class="step-item"><span class="step-number">02</span><h3 class="h6 mb-0">Find your classes</h3><p>Select up to 7 courses for the semester.</p></div>
+        <div class="step-item"><span class="step-number">03</span><h3 class="h6 mb-0">Break the ice</h3><p>Send a hello to the people in your course chat.</p></div>
+    </div>
+</section>
+
+<section class="home-section">
+    <span class="section-label">Less friction, more connection</span>
+    <h2 class="h3 mt-2">Everything you need to feel part of it all.</h2>
+    <div class="feature-grid">
+        <div class="feature-card tint-sage">
+            <h3 class="h5">A familiar face in every lecture.</h3>
+            <p class="mb-0">Your courses turn a crowd into a community.</p>
+        </div>
+        <div class="feature-card tint-lavender">
+            <h3 class="h5">A hello with a head start.</h3>
+            <p class="mb-0">No awkward introductions. Just common ground.</p>
+        </div>
+    </div>
+</section>
+
+<section class="dark-panel home-section">
+    <div class="split-2">
+        <div>
+            <h2 class="h2">Your campus. Your comfort zone.</h2>
+            <p>A more thoughtful way to connect, built around the classes and community you're already part of.</p>
+        </div>
+        <ul>
+            <li><strong>University-verified students</strong><span>A university email is your way in.</span></li>
+            <li><strong>Shared courses, shared conversations</strong><span>Only classmates can message you.</span></li>
+            <li><strong>A fresh start each semester</strong><span>Past conversations move to a read-only archive.</span></li>
+        </ul>
+    </div>
+</section>
+
+<section class="home-section split-2">
+    <div>
+        <h2 class="display-6 fw-bold">A new semester.<br />A few new familiar faces.</h2>
+        <p class="text-muted">Your classmates are out there. Let's make the introduction.</p>
+        <a class="btn btn-primary" asp-controller="Registration" asp-action="Index">Join ClassMate for free &rarr;</a>
+    </div>
+    <div class="cta-lime">
+        <span class="section-label">Next up</span>
+        <h2 class="h2">Your people.<br />Your semester.</h2>
+        <strong>Make the first move.</strong>
+    </div>
+</section>

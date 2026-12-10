@@ -20,7 +20,10 @@ namespace ClassMate.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login() => View(new LoginForm());
+        public async Task<IActionResult> Login(CancellationToken ct) =>
+            await MvcApiSession.ReadAsync(HttpContext.Session, ct) is null
+                ? View(new LoginForm())
+                : RedirectToAction(nameof(HomeController.Dashboard), "Home");
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -32,7 +35,7 @@ namespace ClassMate.Controllers
             }
             if (await MvcApiSession.ReadAsync(HttpContext.Session, ct) is not null)
             {
-                return RedirectToAction(nameof(Profile));
+                return RedirectToAction(nameof(HomeController.Dashboard), "Home");
             }
 
             try
@@ -41,7 +44,7 @@ namespace ClassMate.Controllers
                 if (sessionCookie is not null)
                 {
                     MvcApiSession.Store(HttpContext.Session, sessionCookie);
-                    return RedirectToAction(nameof(Profile));
+                    return RedirectToAction(nameof(HomeController.Dashboard), "Home");
                 }
                 ModelState.AddModelError("", "The email or password is incorrect.");
             }
