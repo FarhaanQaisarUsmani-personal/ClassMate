@@ -100,7 +100,7 @@ a:hover { color: var(--classmate-primary-dark); }
     font-weight: 800;
 }
 
-/* Registration Page */
+/* Registration + AccountPage */
 
 .form-label {
     color: var(--classmate-ink);
@@ -128,6 +128,28 @@ a:hover { color: var(--classmate-primary-dark); }
     padding-left: 1.2rem;
 }
 
+/* Courses page*/
+
+.list-group-item {
+    border-color: var(--classmate-border);
+    padding: 1rem 1.1rem;
+}
+
+.course-row {
+    gap: 1rem;
+}
+
+.course-code {
+    color: var(--classmate-primary);
+    font-weight: 800;
+    letter-spacing: .03em;
+}
+
+.course-title {
+    display: block;
+    font-weight: 650;
+}
+
 
 /*Media*/
 
@@ -139,4 +161,17 @@ a:hover { color: var(--classmate-primary-dark); }
     .nav-item-register {
         margin: .5rem 0 0;
     }
+
+    .course-row {
+        align-items: flex-start !important;
+        flex-direction: column;
+    }
+
+        .course-row form {
+            width: 100%;
+        }
+
+            .course-row form .btn {
+                width: 100%;
+            }
 }
