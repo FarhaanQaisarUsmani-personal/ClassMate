@@ -60,6 +60,48 @@ a:hover { color: var(--classmate-primary-dark); }
         text-decoration: none;
     }
 
+
+/* Home Page*/
+.main-panel {
+    padding: clamp(2rem, 5vw, 4.5rem);
+    border-radius: 1.25rem;
+    background: linear-gradient(120deg, #17233c 0%, #263f82 64%, #3157d5 100%);
+    color: #fff;
+    box-shadow: var(--classmate-shadow);
+}
+
+.demo-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .75rem;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.demo-step {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    color: var(--classmate-muted);
+    font-size: .9rem;
+}
+
+.demo-step-number {
+    display: grid;
+    width: 1.8rem;
+    height: 1.8rem;
+    place-items: center;
+    border-radius: 50%;
+    background: #e9efff;
+    color: var(--classmate-primary);
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+
+
 @media (max-width: 767.98px) {
     .page-shell {
         padding-top: 1.5rem;
